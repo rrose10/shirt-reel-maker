@@ -893,6 +893,24 @@ function drawScene(ctx,W,H,b,d,t){
 
 /* ---------- placement editor ---------- */
 var ed=$("editor"),ex=ed.getContext("2d");
+/* where a point of the print ends up after the Warp tab settings (same maths as warpedFor); x,v run -1..1 over the print. Returns px from the print centre. */
+function warpPt(x,v,dw,dh){
+  var xn=x;
+  if(S.dWrap>.001){var wA=S.dWrap*1.25;xn=Math.sin(x*wA)/Math.sin(wA)}
+  var u=(xn+1)/2,sc=Math.max(.15,1+S.dPersH*.55*xn),yo=S.dCurve*.32*dh*(xn*xn-1/3)+S.dWave*.09*dh*Math.sin(u*Math.PI*4);
+  var yT=v*dh/2*sc+yo,vp=Math.max(-1.6,Math.min(1.6,yT/(dh/2))),sx=Math.max(.15,1+S.dPersV*.55*vp),xo=S.dSkew*.4*dw*vp;
+  return [xn*dw/2*sx+xo,yT];
+}
+function warpOutline(dw,dh){   // polygon round the warped print, or null when nothing is warped
+  if(!hasDWarp())return null;
+  var pts=[],N=28,i;
+  for(i=0;i<N;i++)pts.push(warpPt(-1+2*i/N,-1,dw,dh));
+  for(i=0;i<N;i++)pts.push(warpPt(1,-1+2*i/N,dw,dh));
+  for(i=0;i<N;i++)pts.push(warpPt(1-2*i/N,1,dw,dh));
+  for(i=0;i<N;i++)pts.push(warpPt(-1,1-2*i/N,dw,dh));
+  return pts;
+}
+function inPoly(pts,x,y){var c=false;for(var i=0,j=pts.length-1;i<pts.length;j=i++){var a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function drawEditor(){
   if(!curB){
     ed.width=760;ed.height=560;ex.fillStyle=getComputedStyle(document.body).getPropertyValue("--field");ex.fillRect(0,0,760,560);
@@ -912,8 +930,11 @@ function drawEditor(){
     ex.beginPath();ex.moveTo(cw/2,0);ex.lineTo(cw/2,ch);ex.moveTo(0,cy);ex.lineTo(cw,cy);ex.stroke();ex.restore();
   }
   ex.save();ex.translate(cx,cy);ex.rotate(p.rot*Math.PI/180);
-  ex.strokeStyle="#ff4a2b";ex.lineWidth=2;ex.setLineDash([]);ex.strokeRect(-dw/2,-dh/2,dw,dh);
-  ex.fillStyle="#fff";ex.beginPath();ex.arc(dw/2,dh/2,9,0,7);ex.fill();ex.stroke();ex.restore();
+  ex.strokeStyle="#ff4a2b";ex.lineWidth=2;ex.setLineDash([]);
+  var ol=warpOutline(dw,dh),hc=[dw/2,dh/2];
+  if(ol){ex.beginPath();ol.forEach(function(q,i){i?ex.lineTo(q[0],q[1]):ex.moveTo(q[0],q[1])});ex.closePath();ex.stroke();hc=warpPt(1,1,dw,dh)}
+  else ex.strokeRect(-dw/2,-dh/2,dw,dh);
+  ex.fillStyle="#fff";ex.beginPath();ex.arc(hc[0],hc[1],9,0,7);ex.fill();ex.stroke();ex.restore();
 }
 function edPos(e){var r=ed.getBoundingClientRect();return{x:(e.clientX-r.left)*ed.width/r.width,y:(e.clientY-r.top)*ed.height/r.height}}
 var drag=null;
@@ -921,10 +942,11 @@ ed.addEventListener("pointerdown",function(e){
   if(!curB||!curD)return;
   var m=edPos(e),p=curB.place,cw=ed.width,ch=ed.height,dw=p.w*cw,dh=dw*curD.h/curD.w,cx=p.x*cw,cy=p.y*ch;
   var a=p.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-  var hx=cx+(dw/2)*c-(dh/2)*s,hy=cy+(dw/2)*s+(dh/2)*c;
+  var ol=warpOutline(dw,dh),hc=ol?warpPt(1,1,dw,dh):[dw/2,dh/2];
+  var hx=cx+hc[0]*c-hc[1]*s,hy=cy+hc[0]*s+hc[1]*c;
   var lx=(m.x-cx)*c+(m.y-cy)*s,ly=-(m.x-cx)*s+(m.y-cy)*c;
   if(Math.hypot(m.x-hx,m.y-hy)<22){drag={mode:"scale",d0:Math.hypot(m.x-cx,m.y-cy),w0:p.w}}
-  else if(Math.abs(lx)<=dw/2&&Math.abs(ly)<=dh/2){drag={mode:"move",ox:m.x-cx,oy:m.y-cy}}
+  else if(ol?inPoly(ol,lx,ly):(Math.abs(lx)<=dw/2&&Math.abs(ly)<=dh/2)){drag={mode:"move",ox:m.x-cx,oy:m.y-cy}}
   else return;
   ed.setPointerCapture(e.pointerId);ed.style.cursor="grabbing";
 });
@@ -2517,7 +2539,7 @@ $("mkDlAll").onclick=async function(){
   MK.busy=false;
 };
 
-setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-9"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
+setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-11"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
 function tplHandPaint(tr,s,kw,kh,hx0,hy0,hw,hh){
   // works at the resolution of the supplied cut-out (half the plate): four times fewer pixels to read back and loop over; the result is stretched smoothly onto the print box
   var hx=TP.hx,mx2=TP.mx2,k3=TP.layer.width/kw,none=false;
@@ -3043,6 +3065,6 @@ refresh();requestAnimationFrame(frame);requestAnimationFrame(frame2);
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){if(x.nodeType===1){if(x.matches&&x.matches("output"))enhance(x);scan(x)}})})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-9</div>
+<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-11</div>
 </body>
 </html>
