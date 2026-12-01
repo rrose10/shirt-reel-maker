@@ -276,7 +276,7 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
               <option value="laugh">Laughing guys in front (no camera move)</option>
             </select></div>
           <div class="ctl hide" id="laughCtl"><label for="lsize">Laughing guys size <output id="lsizeO">100%</output></label><input id="lsize" type="range" min="50" max="150" value="100">
-            <div class="hint" style="margin-top:4px">Cut-out clip of two guys laughing, played over the bottom of your mockup. Needs no zoom.</div></div>
+            <div class="hint" style="margin-top:4px">Cut-out clip of two guys laughing, played over your mockup. Needs no zoom.</div></div>
           <div class="ctl"><label for="zoom">Zoom intensity <output id="zoomO">1.6×</output></label><input id="zoom" type="range" min="1.1" max="3" step="0.05" value="1.6"></div>
           <div class="ctl"><label for="focus">Zoom target</label><select id="focus"><option value="design">The design</option><option value="center">Center of photo</option></select></div>
           <div class="ctl hide" id="hactBox"><label>Hand motion</label><div class="chips" id="hactS"><select id="hact" class="hide"><option value="smooth">Smooth the print</option><option value="wipe">Zigzag wipe</option><option value="rest">Rest on the print</option><option value="tap">Tap tap</option><option value="trace">Trace the design</option><option value="circle">Circle it</option><option value="mix">Mix (changes per video)</option></select></div></div>
@@ -371,7 +371,10 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
                 <option value="panx">Pan left to right</option>
                 <option value="pany">Pan top to bottom</option>
                 <option value="hand">Hand sweep (flat-lay mockups)</option>
+                <option value="laugh">Laughing guys in front (no camera move)</option>
               </select></div>
+            <div class="ctl hide" id="ilaughCtl"><label for="ilsize">Laughing guys size <output id="ilsizeO">100%</output></label><input id="ilsize" type="range" min="50" max="150" value="100">
+              <div class="hint" style="margin-top:4px">Cut-out clip of two guys laughing, played over your picture. Needs no zoom.</div></div>
             <div class="ctl"><label for="iZoom">Zoom intensity <output id="iZoomO">1.5×</output></label><input id="iZoom" type="range" min="1.1" max="3" step="0.05" value="1.5"></div>
             <div class="ctl hide" id="ihactBox"><label>Hand motion</label><div class="chips" id="ihactS"><select id="ihact" class="hide"><option value="smooth">Smooth the print</option><option value="wipe">Zigzag wipe</option><option value="rest">Rest on the print</option><option value="tap">Tap tap</option><option value="trace">Trace the design</option><option value="circle">Circle it</option><option value="mix">Mix (changes per video)</option></select></div></div>
             <div class="ctl hide" id="ihstyleCtl"><label for="ihstyle">Skin tone</label><select id="ihstyle"><option value="point1">Light skin</option><option value="point2">Dark skin</option><option value="mix">Mix (changes per video)</option></select></div>
@@ -459,6 +462,7 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
         <div class="ptabs" role="tablist">
           <button class="ptab on" type="button" data-pane="tp-print">Print</button>
           <button class="ptab" type="button" data-pane="tp-warp">Warp</button>
+          <button class="ptab" type="button" data-pane="tp-laugh">Extras</button>
           <button class="ptab" type="button" data-pane="tp-music">Music</button>
           <button class="ptab" type="button" data-pane="tp-save">Save</button>
         </div>
@@ -486,6 +490,11 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
             <div class="ctl"><label for="tPV">Perspective: top ↔ bottom <output id="tPVO">0</output></label><input id="tPV" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="tSk">Skew (lean) <output id="tSkO">0</output></label><input id="tSk" type="range" min="-100" max="100" value="0"></div>
             <div class="row" style="margin-top:10px"><button class="btn" id="tWReset" type="button" style="padding:4px 12px">Reset warp</button></div>
+          </div>
+          <div class="pane" id="tp-laugh">
+            <label class="check" style="margin-top:0"><input type="checkbox" id="tLaugh"> Add the laughing guys in front</label>
+            <div class="ctl"><label for="tlsize">Laughing guys size <output id="tlsizeO">100%</output></label><input id="tlsize" type="range" min="50" max="150" value="100"></div>
+            <p class="hint">Cut-out clip of two guys laughing, played over the video.</p>
           </div>
           <div class="pane" id="tp-music">
             <p class="hint" style="margin-top:0">It plays under the 10 second video. On the office link you can pick a song from the shared NAS music library.</p>
@@ -887,7 +896,7 @@ function drawScene(ctx,W,H,b,d,t){
 }
 
 /* ---------- laughing guys (cut-out clip, one small WebP per frame) ---------- */
-var LG={n:283,w:720,h:522,cache:{},pend:{},fail:0};
+var LG={n:283,w:720,h:1012,cache:{},pend:{},fail:0};
 function lgIdx(t){return Math.max(0,Math.min(LG.n-1,Math.floor(t/DUR*LG.n)))}
 function lgReq(i){
   i=((i%LG.n)+LG.n)%LG.n;
@@ -1039,6 +1048,8 @@ function handUI(img){
   $(img?"ihstyleCtl":"hstyleCtl").classList.toggle("hide",!(h&&point));
   if(img)$("iHandHint").classList.toggle("hide",!h);
 }
+$("tLaugh").onchange=function(){TLG.on=this.checked;if(this.checked)lgPreload();tUpdate()};
+$("tlsize").oninput=function(){TLG.size=this.value/100;$("tlsizeO").textContent=this.value+"%";tUpdate()};
 $("hsize").oninput=function(){S.hsize=this.value/100;$("hsizeO").textContent=this.value+"%"};
 $("lsize").oninput=function(){S.lsize=this.value/100;$("lsizeO").textContent=this.value+"%"};
 $("zoom").oninput=function(){S.zoom=+this.value;$("zoomO").textContent=(+this.value).toFixed(2).replace(/0$/,"")+"×"};
@@ -1211,7 +1222,7 @@ $("tabTpl").onclick=function(){setMode("tpl")};
 $("tabMk").onclick=function(){setMode("mk");mkOpen()};
 
 /* ---------- single image + music ---------- */
-var I=null,M={motion:"studio",zoom:1.5,fit:"blur",bg:"#111111",res:1080,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
+var I=null,M={lsize:1,motion:"studio",zoom:1.5,fit:"blur",bg:"#111111",res:1080,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
 var AUD=null,AU={start:0,vol:.8,fade:true},audEl=new Audio(),musicOn=false,results2=[];
 audEl.preload="auto";
 var FW=270,FH=480,fcv=$("iFocus"),fcx=fcv.getContext("2d");
@@ -1304,6 +1315,7 @@ function drawImgScene(ctx,W,H,im,t){
   ctx.drawImage(im.img,r.x,r.y,r.w,r.h);
   if(M.motion==="hand")drawHand(ctx,t,fx,fy,r.w*.68,M.hsize,s,handFor(M.hact,M.hstyle,im));
   ctx.restore();
+  if(M.motion==="laugh")drawLaugh(ctx,W,H,t,M.lsize);
   drawOverlay(ctx,W,H,t);
 }
 
@@ -1354,10 +1366,11 @@ function this_v(v){return Math.round(v*100)}
 
 /* controls */
 $("iMotion").onchange=function(){
-  M.motion=this.value;var h=this.value==="hand";handUI(true);if(h)setTimeout(function(){$("ihactBox").scrollIntoView({block:"nearest",behavior:"smooth"})},60);
+  M.motion=this.value;var h=this.value==="hand";handUI(true);$("ilaughCtl").classList.toggle("hide",this.value!=="laugh");if(this.value==="laugh")lgPreload();if(h)setTimeout(function(){$("ihactBox").scrollIntoView({block:"nearest",behavior:"smooth"})},60);
   if(h){loadHands();if(M.zoom>1.4){M.zoom=1.25;$("iZoom").value=1.25;$("iZoomO").textContent="1.25×"}}
 };
 $("ihsize").oninput=function(){M.hsize=this.value/100;$("ihsizeO").textContent=this.value+"%"};
+$("ilsize").oninput=function(){M.lsize=this.value/100;$("ilsizeO").textContent=this.value+"%"};
 $("iZoom").oninput=function(){M.zoom=+this.value;$("iZoomO").textContent=(+this.value).toFixed(2).replace(/0$/,"")+"×"};
 $("iFit").onchange=function(){M.fit=this.value;$("iBgWrap").classList.toggle("hide",this.value!=="solid");drawFocus()};
 $("iBgc").oninput=function(){M.bg=this.value;drawFocus()};
@@ -1550,12 +1563,15 @@ async function runImgExport(items){
   if(AUD&&Ctx){try{ac=new Ctx();ac.resume()}catch(e){ac=null}}
   stopMusic();cancelFlag=false;lockImg(true);
   if(M.motion==="hand")await loadHands();
+  if(M.motion==="laugh")await lgPreload();
   var SZ=outSize(M.res,M.asp),W=SZ.W,H=SZ.H,withAudio=!!(AUD&&ac),done=0,errMsg="";
   for(var k=0;k<items.length;k++){
     if(cancelFlag)break;
     var it=items[k],label=(k+1)+" of "+items.length;
     try{
-      var out=await recordAny(function(ctx,w,h,t){drawImgScene(ctx,w,h,it,t)},W,H,
+      var iFn=function(ctx,w,h,t){drawImgScene(ctx,w,h,it,t)};
+      if(M.motion==="laugh")iFn.prep=lgPrep;
+      var out=await recordAny(iFn,W,H,
         withAudio?{ac:ac,buffer:AUD.buffer,offset:AU.start,vol:AU.vol,fade:AU.fade}:null,
         function(f){$("iBarI").style.width=Math.round(f*100)+"%";istatus((lastFast?"Rendering ":"Recording ")+label+" · "+Math.round(f*100)+"%")});
       if(out){
@@ -1732,7 +1748,7 @@ $("autoFitBtn").onclick=function(){
 /* ---------- presets + remembering the last settings ---------- */
 var PS_MAP={
   shirt:{motion:["motion","change"],zoom:["zoom","input"],focus:["focus","change"],fit:["fit","change"],bg:["bgc","input"],res:["res","change"],asp:["asp","change"],fabric:["fabric","change"],shade:["shade","input",100],warp:["warp","input",100],dCurve:["dCurve","input",100],dWave:["dWave","input",100],dPersH:["dPersH","input",100],dPersV:["dPersV","input",100],dSkew:["dSkew","input",100],dWrap:["dWrap","input",100],dBlur:["dBlur","input",100],dOp:["dOp","input",100],hsize:["hsize","input",100],lsize:["lsize","input",100],hact:["hact","change"],hstyle:["hstyle","change"],ms:["mscale","input",100],mx:["mx","input",100],my:["my","input",100]},
-  image:{motion:["iMotion","change"],zoom:["iZoom","input"],fit:["iFit","change"],bg:["iBgc","input"],res:["iRes","change"],asp:["iAsp","change"],hsize:["ihsize","input",100],hact:["ihact","change"],hstyle:["ihstyle","change"],ms:["imscale","input",100],mx:["imx","input",100],my:["imy","input",100]}
+  image:{motion:["iMotion","change"],zoom:["iZoom","input"],fit:["iFit","change"],bg:["iBgc","input"],res:["iRes","change"],asp:["iAsp","change"],hsize:["ihsize","input",100],lsize:["ilsize","input",100],hact:["ihact","change"],hstyle:["ihstyle","change"],ms:["imscale","input",100],mx:["imx","input",100],my:["imy","input",100]}
 };
 var PS_ORDER=["motion","fit","bg","res","asp","focus","fabric","shade","warp","dCurve","dWave","dPersH","dPersV","dSkew","dWrap","dBlur","dOp","hact","hstyle","hsize","lsize","zoom","ms","mx","my"];
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
@@ -2007,7 +2023,7 @@ function makeChips(selId,hostId,items){
 }
 var styleTouched=false,placedTouched=false;
 makeCards("motion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the design"],["hand","✋","Hand sweep","A hand smooths the print"],["laugh","😂","Laughing guys","Two guys laugh in front"]]);
-makeCards("iMotion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the target"],["panx","↔️","Pan sideways","Left to right"],["pany","↕️","Pan down","Top to bottom"],["hand","✋","Hand sweep","A hand smooths the print"]]);
+makeCards("iMotion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the target"],["panx","↔️","Pan sideways","Left to right"],["pany","↕️","Pan down","Top to bottom"],["hand","✋","Hand sweep","A hand smooths the print"],["laugh","😂","Laughing guys","Two guys laugh in front"]]);
 var FMT=[["916","9:16","Reels"],["45","4:5","Feed"],["11","1:1","Square"]];
 var HA=[["smooth","Smooth",""],["wipe","Wipe",""],["rest","Rest",""],["tap","Tap",""],["trace","Trace",""],["circle","Circle",""],["mix","Mix",""]];
 makeChips("hact","hactS",HA);makeChips("ihact","ihactS",HA);
@@ -2575,7 +2591,7 @@ $("mkDlAll").onclick=async function(){
   MK.busy=false;
 };
 
-setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-12"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
+setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-13"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
 function tplHandPaint(tr,s,kw,kh,hx0,hy0,hw,hh){
   // works at the resolution of the supplied cut-out (half the plate): four times fewer pixels to read back and loop over; the result is stretched smoothly onto the print box
   var hx=TP.hx,mx2=TP.mx2,k3=TP.layer.width/kw,none=false;
@@ -2876,15 +2892,19 @@ function tDrawFn(d){
     // warm up the first few decoded frames
     var k;for(k=0;k<8&&k<n;k++)cache.bmp[k]=await createImageBitmap(blobs[k]);
   };
-  return fn;
+  var wrapped=function(ctx,w,h,t){fn(ctx,w,h,t);if(TLG.on)drawLaugh(ctx,w,h,t,TLG.size)};
+  wrapped.prep=function(t){return Promise.all([fn.prep(t),TLG.on?lgPrep(t):0])};
+  wrapped.pre=fn.pre;
+  return wrapped;
 }
+var TLG={on:false,size:1};
 /* preview */
 var tPrevCv=$("tPrev"),tPrevCx=tPrevCv.getContext("2d");
 async function tUpdate(){
   if(!TP.vid||exporting)return;
   if(TP.busy){TP.again=true;return}
   TP.busy=true;
-  try{await tplSeek(TP.prevF);tplDraw(tPrevCx,tPrevCv.width,tPrevCv.height,TP.prevF,tcur);tDrawHandles()}finally{TP.busy=false}
+  try{await tplSeek(TP.prevF);tplDraw(tPrevCx,tPrevCv.width,tPrevCv.height,TP.prevF,tcur);if(TLG.on){lgPreload();drawLaugh(tPrevCx,tPrevCv.width,tPrevCv.height,TP.prevF/TP.tr.fps*DUR/(TP.tr.n/TP.tr.fps),TLG.size)}tDrawHandles()}finally{TP.busy=false}
   $("tTime").textContent=(TP.prevF/TP.tr.fps).toFixed(1)+" / "+(TP.tr.n/TP.tr.fps).toFixed(1)+"s";
   $("tScrub").value=TP.prevF;
   if(TP.again){TP.again=false;tUpdate()}
@@ -3022,6 +3042,7 @@ async function tRunQueue(list){
   var Ctx=window.AudioContext||window.webkitAudioContext,ac=null;
   if(AUD&&Ctx){try{ac=new Ctx();ac.resume()}catch(e){ac=null}}
   stopMusic();cancelFlag=false;tLock(true);var done=0,failed=false,withAudio=!!(AUD&&ac);
+  if(TLG.on)await lgPreload();
   var W=TC.res,H=Math.round(TC.res*16/9/2)*2,DUR0=DUR,FPS0=FPS,clip=TP.tr.n/TP.tr.fps;
   FPS=Math.round(TP.tr.fps)||30;   // export at the template's own frame rate: 24 -> 30 fps repeats every 5th frame and the whole picture hitches 6 times a second
   DUR=Math.round((clip<9?clip+1.5:clip)*100)/100;   // a short clip is not stretched to 10 s: it plays once and holds its last frame for 1.5 s
@@ -3101,6 +3122,6 @@ refresh();requestAnimationFrame(frame);requestAnimationFrame(frame2);
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){if(x.nodeType===1){if(x.matches&&x.matches("output"))enhance(x);scan(x)}})})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-12</div>
+<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-13</div>
 </body>
 </html>
