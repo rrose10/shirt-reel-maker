@@ -273,7 +273,10 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
               <option value="breathe">Breathe (smooth loop)</option>
               <option value="drift">Drift across the design</option>
               <option value="hand">Hand sweep (flat-lay mockups)</option>
+              <option value="laugh">Laughing guys in front (no camera move)</option>
             </select></div>
+          <div class="ctl hide" id="laughCtl"><label for="lsize">Laughing guys size <output id="lsizeO">100%</output></label><input id="lsize" type="range" min="50" max="150" value="100">
+            <div class="hint" style="margin-top:4px">Cut-out clip of two guys laughing, played over the bottom of your mockup. Needs no zoom.</div></div>
           <div class="ctl"><label for="zoom">Zoom intensity <output id="zoomO">1.6×</output></label><input id="zoom" type="range" min="1.1" max="3" step="0.05" value="1.6"></div>
           <div class="ctl"><label for="focus">Zoom target</label><select id="focus"><option value="design">The design</option><option value="center">Center of photo</option></select></div>
           <div class="ctl hide" id="hactBox"><label>Hand motion</label><div class="chips" id="hactS"><select id="hact" class="hide"><option value="smooth">Smooth the print</option><option value="wipe">Zigzag wipe</option><option value="rest">Rest on the print</option><option value="tap">Tap tap</option><option value="trace">Trace the design</option><option value="circle">Circle it</option><option value="mix">Mix (changes per video)</option></select></div></div>
@@ -614,7 +617,7 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
 var DUR=10;
 var $=function(id){return document.getElementById(id)};
 if(window.LOGO_MARK){$("brandMark").src=window.LOGO_MARK;var fi=document.createElement("link");fi.rel="icon";fi.type="image/png";fi.href=window.LOGO_ICON;document.head.appendChild(fi)}
-var S={motion:"studio",zoom:1.6,focus:"design",fit:"blur",bg:"#efefef",res:1080,applyAll:true,guides:true,fabric:true,shade:.65,warp:.5,dCurve:0,dWave:0,dPersH:0,dPersV:0,dSkew:0,dWrap:0,dBlur:0,dOp:1,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
+var S={lsize:1,motion:"studio",zoom:1.6,focus:"design",fit:"blur",bg:"#efefef",res:1080,applyAll:true,guides:true,fabric:true,shade:.65,warp:.5,dCurve:0,dWave:0,dPersH:0,dPersV:0,dSkew:0,dWrap:0,dBlur:0,dOp:1,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
 
 /* ---------- design warp: curve, wave, perspective, skew (applied to the print itself) ---------- */
 var WPAD=.45,WEF=1+2*WPAD;
@@ -854,6 +857,7 @@ function motionP(m,t){
     case"breathe":return .5-.5*Math.cos(2*Math.PI*t/DUR);
     case"drift":return sm(t/2)*(1-sm((t-8.5)/1.5));
     case"hand":return handEnv(t);
+    case"laugh":return 0;
     default:
       if(t<1)return 0;if(t<4.5)return sm((t-1)/3.5);if(t<6.5)return 1;if(t<9.5)return 1-sm((t-6.5)/3);return 0;
   }
@@ -878,8 +882,46 @@ function drawScene(ctx,W,H,b,d,t){
   else drawDesign(ctx,d,dx,dy,dw,dh,pl.rot,b.blend);
   if(S.motion==="hand")drawHand(ctx,t,dx,dy,Math.max(dw,r.w*.5),S.hsize,s,handFor(S.hact,S.hstyle,b));
   ctx.restore();
+  if(S.motion==="laugh")drawLaugh(ctx,W,H,t,S.lsize);
   drawOverlay(ctx,W,H,t);
 }
+
+/* ---------- laughing guys (cut-out clip, one small WebP per frame) ---------- */
+var LG={n:283,w:720,h:522,cache:{},pend:{},fail:0};
+function lgIdx(t){return Math.max(0,Math.min(LG.n-1,Math.floor(t/DUR*LG.n)))}
+function lgReq(i){
+  i=((i%LG.n)+LG.n)%LG.n;
+  if(LG.cache[i]||LG.pend[i])return LG.pend[i]||Promise.resolve();
+  var pr=fetch("overlays/laugh/"+("00"+i).slice(-3)+".webp").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.blob()})
+    .then(function(b){return createImageBitmap(b)}).then(function(bm){LG.cache[i]=bm;delete LG.pend[i]})
+    .catch(function(e){delete LG.pend[i];LG.fail++});
+  LG.pend[i]=pr;return pr;
+}
+function lgKeep(i){
+  for(var a=1;a<=18;a++)lgReq(i+a);
+  lgReq(i);
+  Object.keys(LG.cache).forEach(function(k){
+    var d=(k-i+LG.n)%LG.n;
+    if(d>24&&d<LG.n-6){try{LG.cache[k].close()}catch(e){}delete LG.cache[k]}
+  });
+}
+function lgBest(i){
+  for(var a=0;a<12;a++){var b=LG.cache[(i-a+LG.n)%LG.n];if(b)return b}
+  return null;
+}
+function drawLaugh(ctx,W,H,t,size){
+  var i=lgIdx(t);lgKeep(i);
+  var bm=lgBest(i);if(!bm)return;
+  var w=W*(size||1),h=w*LG.h/LG.w;
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.drawImage(bm,(W-w)/2,H-h,w,h);ctx.restore();
+}
+async function lgPrep(t){
+  var i=lgIdx(t);lgKeep(i);
+  var tries=0;
+  while(!LG.cache[i]&&tries<400&&LG.fail<30){await lgReq(i);tries++;if(!LG.cache[i])await new Promise(function(r){setTimeout(r,10)})}
+}
+function lgPreload(){var a=[];for(var i=0;i<20;i++)a.push(lgReq(i));return Promise.all(a)}
 
 /* ---------- placement editor ---------- */
 var ed=$("editor"),ex=ed.getContext("2d");
@@ -974,7 +1016,7 @@ $("blend").onchange=function(){if(curB){curB.blend=this.checked;drawEditor()}};
 
 /* ---------- motion controls ---------- */
 $("motion").onchange=function(){
-  S.motion=this.value;var h=this.value==="hand";handUI(false);if(h)setTimeout(function(){$("hactBox").scrollIntoView({block:"nearest",behavior:"smooth"})},60);
+  S.motion=this.value;var h=this.value==="hand";handUI(false);$("laughCtl").classList.toggle("hide",this.value!=="laugh");if(this.value==="laugh")lgPreload();if(h)setTimeout(function(){$("hactBox").scrollIntoView({block:"nearest",behavior:"smooth"})},60);
   if(h){loadHands();if(S.zoom>1.4){S.zoom=1.25;$("zoom").value=1.25;$("zoomO").textContent="1.25×"}}
 };
 function wireMock(P,O,ids){
@@ -998,6 +1040,7 @@ function handUI(img){
   if(img)$("iHandHint").classList.toggle("hide",!h);
 }
 $("hsize").oninput=function(){S.hsize=this.value/100;$("hsizeO").textContent=this.value+"%"};
+$("lsize").oninput=function(){S.lsize=this.value/100;$("lsizeO").textContent=this.value+"%"};
 $("zoom").oninput=function(){S.zoom=+this.value;$("zoomO").textContent=(+this.value).toFixed(2).replace(/0$/,"")+"×"};
 $("focus").onchange=function(){S.focus=this.value};
 $("fit").onchange=function(){S.fit=this.value;$("bgWrap").classList.toggle("hide",this.value!=="solid")};
@@ -1076,13 +1119,16 @@ async function runQueue(pairs){
   if(AUD&&Ctx){try{ac=new Ctx();ac.resume()}catch(e){ac=null}}
   stopMusic();cancelFlag=false;lock(true);var done=0,failed=false;interacting=false;
   if(S.motion==="hand")await loadHands();
+  if(S.motion==="laugh")await lgPreload();
   var SZ=outSize(S.res,S.asp),W=SZ.W,H=SZ.H,withAudio=!!(AUD&&ac);
   for(var i=0;i<pairs.length;i++){
     if(cancelFlag)break;
     var b=pairs[i][0],d=pairs[i][1];
     var label=(i+1)+" of "+pairs.length;
     try{
-      var out=await recordAny(function(ctx,w,h,t){drawScene(ctx,w,h,b,d,t)},W,H,
+      var drawFn=function(ctx,w,h,t){drawScene(ctx,w,h,b,d,t)};
+      if(S.motion==="laugh")drawFn.prep=lgPrep;
+      var out=await recordAny(drawFn,W,H,
         withAudio?{ac:ac,buffer:AUD.buffer,offset:AU.start,vol:AU.vol,fade:AU.fade}:null,
         function(f){$("barI").style.width=Math.round(f*100)+"%";setStatus((lastFast?"Rendering ":"Recording ")+label+" · "+Math.round(f*100)+"%")});
       if(out){out.audio=withAudio;addResult(b,d,out);done++}
@@ -1685,10 +1731,10 @@ $("autoFitBtn").onclick=function(){
 
 /* ---------- presets + remembering the last settings ---------- */
 var PS_MAP={
-  shirt:{motion:["motion","change"],zoom:["zoom","input"],focus:["focus","change"],fit:["fit","change"],bg:["bgc","input"],res:["res","change"],asp:["asp","change"],fabric:["fabric","change"],shade:["shade","input",100],warp:["warp","input",100],dCurve:["dCurve","input",100],dWave:["dWave","input",100],dPersH:["dPersH","input",100],dPersV:["dPersV","input",100],dSkew:["dSkew","input",100],dWrap:["dWrap","input",100],dBlur:["dBlur","input",100],dOp:["dOp","input",100],hsize:["hsize","input",100],hact:["hact","change"],hstyle:["hstyle","change"],ms:["mscale","input",100],mx:["mx","input",100],my:["my","input",100]},
+  shirt:{motion:["motion","change"],zoom:["zoom","input"],focus:["focus","change"],fit:["fit","change"],bg:["bgc","input"],res:["res","change"],asp:["asp","change"],fabric:["fabric","change"],shade:["shade","input",100],warp:["warp","input",100],dCurve:["dCurve","input",100],dWave:["dWave","input",100],dPersH:["dPersH","input",100],dPersV:["dPersV","input",100],dSkew:["dSkew","input",100],dWrap:["dWrap","input",100],dBlur:["dBlur","input",100],dOp:["dOp","input",100],hsize:["hsize","input",100],lsize:["lsize","input",100],hact:["hact","change"],hstyle:["hstyle","change"],ms:["mscale","input",100],mx:["mx","input",100],my:["my","input",100]},
   image:{motion:["iMotion","change"],zoom:["iZoom","input"],fit:["iFit","change"],bg:["iBgc","input"],res:["iRes","change"],asp:["iAsp","change"],hsize:["ihsize","input",100],hact:["ihact","change"],hstyle:["ihstyle","change"],ms:["imscale","input",100],mx:["imx","input",100],my:["imy","input",100]}
 };
-var PS_ORDER=["motion","fit","bg","res","asp","focus","fabric","shade","warp","dCurve","dWave","dPersH","dPersV","dSkew","dWrap","dBlur","dOp","hact","hstyle","hsize","zoom","ms","mx","my"];
+var PS_ORDER=["motion","fit","bg","res","asp","focus","fabric","shade","warp","dCurve","dWave","dPersH","dPersV","dSkew","dWrap","dBlur","dOp","hact","hstyle","hsize","lsize","zoom","ms","mx","my"];
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function psCapture(kind){
@@ -1960,7 +2006,7 @@ function makeChips(selId,hostId,items){
   sel.addEventListener("change",sync);sync();
 }
 var styleTouched=false,placedTouched=false;
-makeCards("motion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the design"],["hand","✋","Hand sweep","A hand smooths the print"]]);
+makeCards("motion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the design"],["hand","✋","Hand sweep","A hand smooths the print"],["laugh","😂","Laughing guys","Two guys laugh in front"]]);
 makeCards("iMotion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the target"],["panx","↔️","Pan sideways","Left to right"],["pany","↕️","Pan down","Top to bottom"],["hand","✋","Hand sweep","A hand smooths the print"]]);
 var FMT=[["916","9:16","Reels"],["45","4:5","Feed"],["11","1:1","Square"]];
 var HA=[["smooth","Smooth",""],["wipe","Wipe",""],["rest","Rest",""],["tap","Tap",""],["trace","Trace",""],["circle","Circle",""],["mix","Mix",""]];
@@ -2529,7 +2575,7 @@ $("mkDlAll").onclick=async function(){
   MK.busy=false;
 };
 
-setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-11"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
+setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-12"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
 function tplHandPaint(tr,s,kw,kh,hx0,hy0,hw,hh){
   // works at the resolution of the supplied cut-out (half the plate): four times fewer pixels to read back and loop over; the result is stretched smoothly onto the print box
   var hx=TP.hx,mx2=TP.mx2,k3=TP.layer.width/kw,none=false;
@@ -3055,6 +3101,6 @@ refresh();requestAnimationFrame(frame);requestAnimationFrame(frame2);
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){if(x.nodeType===1){if(x.matches&&x.matches("output"))enhance(x);scan(x)}})})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-11</div>
+<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-12</div>
 </body>
 </html>
