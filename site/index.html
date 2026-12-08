@@ -235,17 +235,27 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
           <label class="check"><input type="checkbox" id="applyAll" checked> Use this placement on every blank</label>
         </div>
         <div class="pane" id="sp-warp">
-          <div class="sub2" style="margin-top:0">Warp the design</div>
-          <p class="hint" style="margin:-4px 0 4px">Bend and tilt the print to match the shirt or mug. 0 = no change. "Wrap round" curves the print round a mug.</p>
+          <div class="sub2" style="margin-top:0">Warp (like Photoshop)</div>
+          <div class="ctl"><label for="pwPre">Style</label><select id="pwPre"><option value="none">None</option><option value="custom">Custom (my grid)</option><option value="arc">Arc</option><option value="arcLower">Arc Lower</option><option value="arcUpper">Arc Upper</option><option value="arch">Arch</option><option value="bulge">Bulge</option><option value="shellLower">Shell Lower</option><option value="shellUpper">Shell Upper</option><option value="flag">Flag</option><option value="wave">Wave</option><option value="fish">Fish</option><option value="rise">Rise</option><option value="fisheye">Fisheye</option><option value="inflate">Inflate</option><option value="squeeze">Squeeze</option><option value="twist">Twist</option></select></div>
+          <div class="ctl"><label for="pwBend">Bend <output id="pwBendO">50%</output></label><input id="pwBend" type="range" min="-100" max="100" value="50"></div>
+          <div class="two ctl">
+            <div><label for="pwH">Horizontal <output id="pwHO">0%</output></label><input id="pwH" type="range" min="-100" max="100" value="0"></div>
+            <div><label for="pwV">Vertical <output id="pwVO">0%</output></label><input id="pwV" type="range" min="-100" max="100" value="0"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="pwEdit"> Show the warp grid <small style="color:var(--muted)">(drag the dots on the picture)</small></label>
+          <div class="row" style="margin-top:8px"><button class="btn" id="pwReset" type="button" style="padding:4px 12px">Reset warp</button></div>
+          <div class="sub2">More bending</div>
+          <p class="hint" style="margin:-4px 0 4px">Perspective, lean and mug wrap. They work on top of the warp above. 0 = no change.</p>
           <div class="ctl"><label for="dCurve">Curve (arch ↔ smile) <output id="dCurveO">0</output></label><input id="dCurve" type="range" min="-100" max="100" value="0"></div>
           <div class="ctl"><label for="dWave">Wave <output id="dWaveO">0</output></label><input id="dWave" type="range" min="-100" max="100" value="0"></div>
           <div class="ctl"><label for="dPersH">Perspective: left ↔ right <output id="dPersHO">0</output></label><input id="dPersH" type="range" min="-100" max="100" value="0"></div>
           <div class="ctl"><label for="dPersV">Perspective: top ↔ bottom <output id="dPersVO">0</output></label><input id="dPersV" type="range" min="-100" max="100" value="0"></div>
           <div class="ctl"><label for="dSkew">Skew (lean) <output id="dSkewO">0</output></label><input id="dSkew" type="range" min="-100" max="100" value="0"></div>
           <div class="ctl"><label for="dWrap">Wrap round (mugs) <output id="dWrapO">0</output></label><input id="dWrap" type="range" min="0" max="100" value="0"></div>
-          <div class="row" style="margin-top:10px"><button class="btn" id="dwReset" type="button" style="padding:4px 12px">Reset warp</button></div>
-          <div class="sub2">Blur &amp; opacity</div>
-          <div class="ctl"><label for="dBlur">Blur design <output id="dBlurO">0</output></label><input id="dBlur" type="range" min="0" max="100" value="0"></div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="dwReset" type="button" style="padding:4px 12px">Reset extra bending</button></div>
+          <div class="sub2">Feather, blur &amp; opacity</div>
+          <div class="ctl"><label for="dFea">Feather <output id="dFeaO">0 px</output></label><input id="dFea" type="range" min="0" max="60" step="0.5" value="0"></div>
+          <div class="ctl"><label for="dBlur">Gaussian blur radius <output id="dBlurO">0 px</output></label><input id="dBlur" type="range" min="0" max="100" value="0"></div>
           <div class="ctl"><label for="dOp">Opacity <output id="dOpO">100%</output></label><input id="dOp" type="range" min="5" max="100" value="100"></div>
           <div class="row" style="margin-top:10px"><button class="btn" id="dsReset" type="button" style="padding:4px 12px">Reset blur &amp; opacity</button></div>
           <div class="sub2">Shirt folds</div>
@@ -475,21 +485,31 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
             <div class="ctl"><label for="tSh">Fabric light and shade <output id="tShO">80%</output></label><input id="tSh" type="range" min="0" max="100" value="80"></div>
             <div class="ctl"><label for="tTx">Printed-on look (matte ink + cotton weave) <output id="tTxO">60%</output></label><input id="tTx" type="range" min="0" max="100" value="60"></div>
             <div class="ctl"><label for="tVm">Match the video (softer edges, exposure, camera grain) <output id="tVmO">60%</output></label><input id="tVm" type="range" min="0" max="100" value="60"></div>
-            <div class="ctl"><label for="tBl">Blur design (Gaussian radius) <output id="tBlO">0 px</output></label><input id="tBl" type="range" min="0" max="5" step="0.05" value="0"></div>
+            <div class="ctl"><label for="tFe">Feather <output id="tFeO">0 px</output></label><input id="tFe" type="range" min="0" max="60" step="0.5" value="0"></div>
+            <div class="ctl"><label for="tBl">Gaussian blur radius <output id="tBlO">0 px</output></label><input id="tBl" type="range" min="0" max="5" step="0.05" value="0"></div>
             <div class="ctl"><label for="tFw">Follow fabric folds (bend) <output id="tFwO">60%</output></label><input id="tFw" type="range" min="0" max="100" value="60"></div>
             <div class="ctl"><label for="tZf">Follow camera zoom <output id="tZfO">100%</output></label><input id="tZf" type="range" min="0" max="200" value="100"></div>
             <div class="row" style="margin:12px 0 0"><button class="btn" id="tPReset" type="button" style="padding:4px 12px">Reset size and position</button></div>
             <div class="ctl"><label for="tRes">Video size</label><select id="tRes"><option value="720">720 × 1280 (fast)</option><option value="1080" selected>1080 × 1920 (full HD)</option></select></div>
           </div>
           <div class="pane" id="tp-warp">
-            <div class="sub2" style="margin-top:0">Warp the design</div>
-            <p class="hint" style="margin:-4px 0 4px">Bend and tilt the print to match the shirt. 0 = no change. Applies to every design.</p>
+            <div class="sub2" style="margin-top:0">Warp (like Photoshop)</div>
+            <div class="ctl"><label for="tPwPre">Style</label><select id="tPwPre"><option value="none">None</option><option value="custom">Custom (my grid)</option><option value="arc">Arc</option><option value="arcLower">Arc Lower</option><option value="arcUpper">Arc Upper</option><option value="arch">Arch</option><option value="bulge">Bulge</option><option value="shellLower">Shell Lower</option><option value="shellUpper">Shell Upper</option><option value="flag">Flag</option><option value="wave">Wave</option><option value="fish">Fish</option><option value="rise">Rise</option><option value="fisheye">Fisheye</option><option value="inflate">Inflate</option><option value="squeeze">Squeeze</option><option value="twist">Twist</option></select></div>
+            <div class="ctl"><label for="tPwB">Bend <output id="tPwBO">50%</output></label><input id="tPwB" type="range" min="-100" max="100" value="50"></div>
+            <div class="two ctl">
+              <div><label for="tPwH">Horizontal <output id="tPwHO">0%</output></label><input id="tPwH" type="range" min="-100" max="100" value="0"></div>
+              <div><label for="tPwV">Vertical <output id="tPwVO">0%</output></label><input id="tPwV" type="range" min="-100" max="100" value="0"></div>
+            </div>
+            <label class="check"><input type="checkbox" id="tPwEdit"> Show the warp grid <small style="color:var(--muted)">(drag the dots on the video)</small></label>
+            <div class="row" style="margin-top:8px"><button class="btn" id="tPwReset" type="button" style="padding:4px 12px">Reset warp</button></div>
+            <div class="sub2">More bending</div>
+            <p class="hint" style="margin:-4px 0 4px">Perspective, lean and the arch curve. They work on top of the warp above. 0 = no change. Applies to every design.</p>
             <div class="ctl"><label for="tCurve">Curve (arch ↔ smile) <output id="tCurveO">0</output></label><input id="tCurve" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="tWave">Wave <output id="tWaveO">0</output></label><input id="tWave" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="tPH">Perspective: left ↔ right <output id="tPHO">0</output></label><input id="tPH" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="tPV">Perspective: top ↔ bottom <output id="tPVO">0</output></label><input id="tPV" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="tSk">Skew (lean) <output id="tSkO">0</output></label><input id="tSk" type="range" min="-100" max="100" value="0"></div>
-            <div class="row" style="margin-top:10px"><button class="btn" id="tWReset" type="button" style="padding:4px 12px">Reset warp</button></div>
+            <div class="row" style="margin-top:10px"><button class="btn" id="tWReset" type="button" style="padding:4px 12px">Reset extra bending</button></div>
           </div>
           <div class="pane" id="tp-laugh">
             <label class="check" style="margin-top:0"><input type="checkbox" id="tLaugh"> Add the laughing guys in front</label>
@@ -585,21 +605,31 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
             <p class="hint" style="margin:8px 0 0">The crop belongs to the mockup you picked. Each mockup keeps its own.</p>
           </div>
           <div class="pane" id="mk-warp">
-            <div class="sub2" style="margin-top:0;border-top:0;padding-top:0">Warp the design</div>
-            <p class="hint" style="margin:-4px 0 4px">Bend and tilt the print to match the shirt or mug. 0 = no change.</p>
+            <div class="sub2" style="margin-top:0;border-top:0;padding-top:0">Warp (like Photoshop)</div>
+            <div class="ctl"><label for="mkPwPre">Style</label><select id="mkPwPre"><option value="none">None</option><option value="custom">Custom (my grid)</option><option value="arc">Arc</option><option value="arcLower">Arc Lower</option><option value="arcUpper">Arc Upper</option><option value="arch">Arch</option><option value="bulge">Bulge</option><option value="shellLower">Shell Lower</option><option value="shellUpper">Shell Upper</option><option value="flag">Flag</option><option value="wave">Wave</option><option value="fish">Fish</option><option value="rise">Rise</option><option value="fisheye">Fisheye</option><option value="inflate">Inflate</option><option value="squeeze">Squeeze</option><option value="twist">Twist</option></select></div>
+            <div class="ctl"><label for="mkPwB">Bend <output id="mkPwBO">50%</output></label><input id="mkPwB" type="range" min="-100" max="100" value="50"></div>
+            <div class="two ctl">
+              <div><label for="mkPwH">Horizontal <output id="mkPwHO">0%</output></label><input id="mkPwH" type="range" min="-100" max="100" value="0"></div>
+              <div><label for="mkPwV">Vertical <output id="mkPwVO">0%</output></label><input id="mkPwV" type="range" min="-100" max="100" value="0"></div>
+            </div>
+            <label class="check"><input type="checkbox" id="mkPwEdit"> Show the warp grid <small style="color:var(--muted)">(drag the dots on the picture)</small></label>
+            <div class="row" style="margin-top:8px"><button class="btn" id="mkPwReset" type="button" style="padding:4px 12px">Reset warp</button></div>
+            <div class="sub2">More bending</div>
+            <p class="hint" style="margin:-4px 0 4px">Perspective, lean and mug wrap. They work on top of the warp above. 0 = no change.</p>
             <div class="ctl"><label for="mkCv2">Curve (arch ↔ smile) <output id="mkCv2O">0</output></label><input id="mkCv2" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="mkWv">Wave <output id="mkWvO">0</output></label><input id="mkWv" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="mkPh">Perspective: left ↔ right <output id="mkPhO">0</output></label><input id="mkPh" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="mkPv">Perspective: top ↔ bottom <output id="mkPvO">0</output></label><input id="mkPv" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="mkSk">Skew (lean) <output id="mkSkO">0</output></label><input id="mkSk" type="range" min="-100" max="100" value="0"></div>
             <div class="ctl"><label for="mkWr">Wrap round (mugs) <output id="mkWrO">0</output></label><input id="mkWr" type="range" min="0" max="100" value="0"></div>
-            <div class="row" style="margin-top:10px"><button class="btn" id="mkRstW" type="button" style="padding:4px 12px">Reset warp</button></div>
+            <div class="row" style="margin-top:10px"><button class="btn" id="mkRstW" type="button" style="padding:4px 12px">Reset extra bending</button></div>
           </div>
           <div class="pane" id="mk-look">
-            <div class="sub2" style="margin-top:0;border-top:0;padding-top:0">Blur &amp; opacity</div>
-            <div class="ctl"><label for="mkBl">Gaussian blur <output id="mkBlO">0</output></label><input id="mkBl" type="range" min="0" max="40" value="0"></div>
+            <div class="sub2" style="margin-top:0;border-top:0;padding-top:0">Feather, blur &amp; opacity</div>
+            <div class="ctl"><label for="mkFe">Feather <output id="mkFeO">0</output> px</label><input id="mkFe" type="range" min="0" max="60" step="0.5" value="0"></div>
+            <div class="ctl"><label for="mkBl">Gaussian blur radius <output id="mkBlO">0</output> px</label><input id="mkBl" type="range" min="0" max="80" value="0"></div>
             <div class="ctl"><label for="mkOp">Opacity <output id="mkOpO">100</output></label><input id="mkOp" type="range" min="5" max="100" value="100"></div>
-            <div class="row" style="margin-top:10px"><button class="btn" id="mkRstB" type="button" style="padding:4px 12px">Reset blur &amp; opacity</button></div>
+            <div class="row" style="margin-top:10px"><button class="btn" id="mkRstB" type="button" style="padding:4px 12px">Reset feather, blur &amp; opacity</button></div>
             <div class="sub2">Fabric</div>
             <div class="ctl"><label for="mkSh">Fabric light and shade <output id="mkShO">70</output></label><input id="mkSh" type="range" min="0" max="100" value="70"></div>
             <p class="hint" style="margin:4px 0 0">Lets the folds and shadows of the shirt or mug show through the print.</p>
@@ -636,19 +666,195 @@ If you want to offset all timestamps of a track such that the first one is zero,
 var DUR=10;
 var $=function(id){return document.getElementById(id)};
 if(window.LOGO_MARK){$("brandMark").src=window.LOGO_MARK;var fi=document.createElement("link");fi.rel="icon";fi.type="image/png";fi.href=window.LOGO_ICON;document.head.appendChild(fi)}
-var S={lsize:1,motion:"studio",zoom:1.6,focus:"design",fit:"blur",bg:"#efefef",res:1080,applyAll:true,guides:true,fabric:true,shade:.65,warp:.5,dCurve:0,dWave:0,dPersH:0,dPersV:0,dSkew:0,dWrap:0,dBlur:0,dOp:1,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
+/* ---------- Photoshop-style Feather + Warp (4x4 Bezier grid) shared by all tabs ---------- */
+var PSW_PAD=.4,PSW_EF=1+2*PSW_PAD;
+var PSW_PRESETS=[["none","None"],["custom","Custom (my grid)"],["arc","Arc"],["arcLower","Arc Lower"],["arcUpper","Arc Upper"],["arch","Arch"],["bulge","Bulge"],["shellLower","Shell Lower"],["shellUpper","Shell Upper"],["flag","Flag"],["wave","Wave"],["fish","Fish"],["rise","Rise"],["fisheye","Fisheye"],["inflate","Inflate"],["squeeze","Squeeze"],["twist","Twist"]];
+function pswNew(){return{pre:"none",bend:50,h:0,v:0,pts:null,edit:false}}
+function pswArch(u){var t=2*u-1;return 1-t*t}
+/* preset maths: unit box 0..1 in, unit box out. b = bend -1..1 */
+function pswFn(pre,b,u,v){
+  var x=u,y=v,A=pswArch(u),B=pswArch(v),dx,dy,r2,f,an,c,s;
+  switch(pre){
+    case"arc":y=v-b*.30*A;break;
+    case"arcUpper":y=v-b*.30*A*(1-v);break;
+    case"arcLower":y=v+b*.30*A*v;break;
+    case"arch":y=v-b*.36*A*(1-.6*v);break;
+    case"bulge":x=.5+(u-.5)*(1+b*.5*B);y=.5+(v-.5)*(1+b*.5*A);break;
+    case"shellLower":y=v+b*A*(.08+.22*v);break;
+    case"shellUpper":y=v-b*A*(.08+.22*(1-v));break;
+    case"flag":y=v+b*.16*Math.sin(2*Math.PI*u);break;
+    case"wave":y=v+b*.2*Math.sin(2*Math.PI*u)*(.35+.65*(1-v));x=u+b*.04*Math.sin(2*Math.PI*v);break;
+    case"fish":y=.5+(v-.5)*(1+b*.7*A*(1-.5*u));x=u-b*.08*A*(v-.5)*0+b*.0;x=.5+(u-.5)*(1-b*.12*B);break;
+    case"rise":y=v-b*.32*Math.pow(u,1.4)*(1-.3*v);x=u+b*.06*v*u;break;
+    case"fisheye":dx=2*u-1;dy=2*v-1;r2=(dx*dx+dy*dy)/2;f=1+b*.8*(1-Math.min(1,r2));x=.5+dx*f/2;y=.5+dy*f/2;break;
+    case"inflate":y=.5+(v-.5)*(1+b*.55*A);break;
+    case"squeeze":x=.5+(u-.5)*(1-b*.55*B);break;
+    case"twist":dx=u-.5;dy=v-.5;r2=Math.min(1,Math.sqrt(dx*dx+dy*dy)*2);an=b*1.3*(1-r2);c=Math.cos(an);s=Math.sin(an);x=.5+dx*c-dy*s;y=.5+dx*s+dy*c;break;
+  }
+  return[x,y];
+}
+function pswBez(t){var m=1-t;return[m*m*m,3*t*m*m,3*t*t*m,t*t*t]}
+/* least-squares fit of a 4x4 Bezier grid to a mapping function (so presets stay editable) */
+function pswFit(fn){
+  var N=9,rows=[],bi=[],i,j,k,l;
+  for(i=0;i<N;i++)bi.push(pswBez(i/(N-1)));
+  var A=[],bx=[],by=[];
+  for(var jy=0;jy<N;jy++)for(var ix=0;ix<N;ix++){
+    var row=new Array(16),p=fn(ix/(N-1),jy/(N-1));
+    for(j=0;j<4;j++)for(i=0;i<4;i++)row[j*4+i]=bi[ix][i]*bi[jy][j];
+    A.push(row);bx.push(p[0]);by.push(p[1]);
+  }
+  var M=[],rx=[],ry=[];
+  for(k=0;k<16;k++){M.push(new Array(16).fill(0));rx.push(0);ry.push(0)}
+  for(l=0;l<A.length;l++)for(k=0;k<16;k++){
+    var a=A[l][k];if(!a)continue;
+    for(i=0;i<16;i++)M[k][i]+=a*A[l][i];
+    rx[k]+=a*bx[l];ry[k]+=a*by[l];
+  }
+  function solve(M0,r0){
+    var n=16,m=M0.map(function(q,ix){return q.concat([r0[ix]])}),p,q2,f2,c2;
+    for(p=0;p<n;p++){
+      var mx=p;for(q2=p+1;q2<n;q2++)if(Math.abs(m[q2][p])>Math.abs(m[mx][p]))mx=q2;
+      var t=m[p];m[p]=m[mx];m[mx]=t;
+      for(q2=p+1;q2<n;q2++){f2=m[q2][p]/m[p][p];for(c2=p;c2<=n;c2++)m[q2][c2]-=f2*m[p][c2]}
+    }
+    var x=new Array(n);
+    for(p=n-1;p>=0;p--){var sum=m[p][n];for(c2=p+1;c2<n;c2++)sum-=m[p][c2]*x[c2];x[p]=sum/m[p][p]}
+    return x;
+  }
+  var X=solve(M.map(function(q){return q.slice()}),rx),Y=solve(M,ry),out=[];
+  for(k=0;k<16;k++)out.push([X[k],Y[k]]);
+  return out;
+}
+var PSW_ID=(function(){var a=[];for(var j=0;j<4;j++)for(var i=0;i<4;i++)a.push([i/3,j/3]);return a})();
+var pswCache={};
+/* the 16 grid points of a warp state (unit box 0..1) */
+function pswPts(w){
+  if(!w)return PSW_ID;
+  if(w.pre==="custom"&&w.pts)return w.pts;
+  if(w.pre==="none"&&!w.h&&!w.v)return PSW_ID;
+  var key=w.pre+"|"+w.bend+"|"+w.h+"|"+w.v;if(pswCache[key])return pswCache[key];
+  var b=w.bend/100,h=w.h/100,v=w.v/100,pre=w.pre==="custom"?"none":w.pre;
+  var pts=pswFit(function(u,vv){
+    var p=pswFn(pre,b,u,vv),x=p[0],y=p[1];
+    if(h)x=.5+(x-.5)*(1+h*.6*(2*y-1));       // horizontal distortion: one side wider, like Photoshop's keystone
+    if(v)y=.5+(y-.5)*(1+v*.6*(2*x-1));       // vertical distortion
+    return[x,y];
+  });
+  pswCache[key]=pts;return pts;
+}
+function pswIsId(pts){for(var i=0;i<16;i++)if(Math.abs(pts[i][0]-PSW_ID[i][0])>.0004||Math.abs(pts[i][1]-PSW_ID[i][1])>.0004)return false;return true}
+function pswOn(w){return !!w&&!pswIsId(pswPts(w))}
+function pswKey(w){return pswOn(w)?pswPts(w).map(function(p){return p[0].toFixed(4)+","+p[1].toFixed(4)}).join(";"):"-"}
+function pswEval(pts,u,v){
+  var bu=pswBez(u),bv=pswBez(v),x=0,y=0;
+  for(var j=0;j<4;j++)for(var i=0;i<4;i++){var q=pts[j*4+i],wt=bu[i]*bv[j];x+=q[0]*wt;y+=q[1]*wt}
+  return[x,y];
+}
+/* Feather: soften the edge of the print like Photoshop's Feather (Gaussian on the mask; colours stay). sigma in px of src. Returns a new canvas, same size. */
+function pswFeather(src,sigma){
+  var w=src.width,h=src.height,c=document.createElement("canvas");c.width=w;c.height=h;
+  var x=c.getContext("2d",{willReadFrequently:true});
+  if(!(sigma>.05)||!("filter" in x)){x.drawImage(src,0,0);return c}
+  var pad=Math.ceil(sigma*3)+2,bc=document.createElement("canvas");bc.width=w+2*pad;bc.height=h+2*pad;
+  var bx=bc.getContext("2d",{willReadFrequently:true});bx.filter="blur("+sigma.toFixed(2)+"px)";bx.drawImage(src,pad,pad);bx.filter="none";
+  var B=bx.getImageData(pad,pad,w,h).data;x.drawImage(src,0,0);var O=x.getImageData(0,0,w,h),D=O.data,n=w*h,i;
+  for(i=0;i<n;i++){
+    var o=i*4;
+    if(D[o+3]===0){D[o]=B[o];D[o+1]=B[o+1];D[o+2]=B[o+2]}   // colour bled in from the nearest ink, for the part of the fade outside the old edge
+    D[o+3]=B[o+3];                                            // new edge = blurred mask, like a Photoshop selection feather
+  }
+  x.putImageData(O,0,0);return c;
+}
+/* Warp: draw the print through the 4x4 Bezier grid into a canvas that has PSW_PAD of room round it (EF = PSW_EF). */
+function pswWarp(src,pts,sw,sh){
+  var OW=Math.round(sw*PSW_EF),OH=Math.round(sh*PSW_EF),P=PSW_PAD;
+  var sx=src.getContext("2d",{willReadFrequently:true}),S0=sx.getImageData(0,0,src.width,src.height).data,tw=src.width,th=src.height;
+  var U=new Float32Array(OW*OH),V=new Float32Array(OW*OH);U.fill(-9);
+  var N=Math.max(18,Math.min(36,Math.round(Math.max(OW,OH)/50))),mx=3/tw,my=3/th,gx=[],gy=[],gu=[],gv=[],i,j;
+  for(j=0;j<=N;j++)for(i=0;i<=N;i++){
+    var u=-mx+(1+2*mx)*i/N,v=-my+(1+2*my)*j/N,t=pswEval(pts,u,v);
+    gx.push((t[0]+P)/PSW_EF*OW);gy.push((t[1]+P)/PSW_EF*OH);gu.push(u);gv.push(v);
+  }
+  function tri(a,b,c){
+    var x0=gx[a],y0=gy[a],x1=gx[b],y1=gy[b],x2=gx[c],y2=gy[c];
+    var den=(y1-y2)*(x0-x2)+(x2-x1)*(y0-y2);if(Math.abs(den)<1e-9)return;
+    var minx=Math.max(0,Math.floor(Math.min(x0,x1,x2))),maxx=Math.min(OW-1,Math.ceil(Math.max(x0,x1,x2))),miny=Math.max(0,Math.floor(Math.min(y0,y1,y2))),maxy=Math.min(OH-1,Math.ceil(Math.max(y0,y1,y2)));
+    var u0=gu[a],u1=gu[b],u2=gu[c],v0=gv[a],v1=gv[b],v2=gv[c],py,px,e=-.0005;
+    for(py=miny;py<=maxy;py++)for(px=minx;px<=maxx;px++){
+      var X=px+.5,Y=py+.5,l0=((y1-y2)*(X-x2)+(x2-x1)*(Y-y2))/den,l1=((y2-y0)*(X-x2)+(x0-x2)*(Y-y2))/den,l2=1-l0-l1;
+      if(l0<e||l1<e||l2<e)continue;
+      var o=py*OW+px;U[o]=l0*u0+l1*u1+l2*u2;V[o]=l0*v0+l1*v1+l2*v2;
+    }
+  }
+  for(j=0;j<N;j++)for(i=0;i<N;i++){var a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;tri(a,b,c);tri(b,d,c)}
+  var out=document.createElement("canvas");out.width=OW;out.height=OH;var ox=out.getContext("2d"),od=ox.createImageData(OW,OH),D=od.data,n=OW*OH,k;
+  for(k=0;k<n;k++){
+    var uu=U[k];if(uu<-8)continue;
+    var fx=uu*tw-.5,fy=V[k]*th-.5,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,r=0,g=0,bb=0,a2=0,q;
+    for(q=0;q<4;q++){
+      var xx=x0+(q&1),yy=y0+(q>>1);if(xx<0||yy<0||xx>=tw||yy>=th)continue;
+      var wt=((q&1)?tx:1-tx)*((q>>1)?ty:1-ty),p=(yy*tw+xx)*4,al=S0[p+3]/255*wt;
+      r+=S0[p]*al;g+=S0[p+1]*al;bb+=S0[p+2]*al;a2+=al;
+    }
+    if(a2<=.002)continue;
+    var o4=k*4;D[o4]=r/a2;D[o4+1]=g/a2;D[o4+2]=bb/a2;D[o4+3]=a2*255;
+  }
+  ox.putImageData(od,0,0);return out;
+}
+function pswDrawGrid(c,pts,dw,dh,kk){   // the 4x4 grid on the print: surface lines, control net and dots
+  var i,j,k,q;
+  function P(u,v){var e=pswEval(pts,u,v);return[(e[0]-.5)*dw,(e[1]-.5)*dh]}
+  c.save();c.lineJoin="round";
+  c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=3.2*kk;c.setLineDash([]);
+  for(k=0;k<4;k++){
+    c.beginPath();for(i=0;i<=24;i++){q=P(i/24,k/3);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();
+    c.beginPath();for(i=0;i<=24;i++){q=P(k/3,i/24);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();
+  }
+  c.strokeStyle="#ff4a2b";c.lineWidth=1.4*kk;
+  for(k=0;k<4;k++){
+    c.beginPath();for(i=0;i<=24;i++){q=P(i/24,k/3);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();
+    c.beginPath();for(i=0;i<=24;i++){q=P(k/3,i/24);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();
+  }
+  c.strokeStyle="rgba(255,74,43,.55)";c.lineWidth=kk;c.setLineDash([4*kk,4*kk]);
+  for(j=0;j<4;j++){c.beginPath();for(i=0;i<4;i++){q=pts[j*4+i];i?c.lineTo((q[0]-.5)*dw,(q[1]-.5)*dh):c.moveTo((q[0]-.5)*dw,(q[1]-.5)*dh)}c.stroke()}
+  for(i=0;i<4;i++){c.beginPath();for(j=0;j<4;j++){q=pts[j*4+i];j?c.lineTo((q[0]-.5)*dw,(q[1]-.5)*dh):c.moveTo((q[0]-.5)*dw,(q[1]-.5)*dh)}c.stroke()}
+  c.setLineDash([]);
+  for(k=0;k<16;k++){q=pts[k];var corner=(k===0||k===3||k===12||k===15);
+    c.beginPath();c.arc((q[0]-.5)*dw,(q[1]-.5)*dh,(corner?7:6)*kk,0,7);c.fillStyle=corner?"#ff4a2b":"#fff";c.fill();c.lineWidth=2*kk;c.strokeStyle="#ff4a2b";c.stroke()}
+  c.restore();
+}
+/* the print after Feather + Warp: {c:canvas, ef:size factor of c compared with the print box} or null when neither is used. fea = feather radius in "px of a 1000 px wide print" */
+function pswBuild(img,dW,dH,fea,w,maxW){
+  var warp=pswOn(w);if(!(fea>0)&&!warp)return null;
+  var sw=Math.max(8,Math.round(Math.min(dW,maxW||1000))),sh=Math.max(8,Math.round(sw*dH/dW));
+  var b=document.createElement("canvas");b.width=sw;b.height=sh;var bx=b.getContext("2d",{willReadFrequently:true});bx.imageSmoothingQuality="high";bx.drawImage(img,0,0,sw,sh);
+  var t=b;
+  if(fea>0)t=pswFeather(b,fea/2*(sw/1000));
+  if(!warp)return{c:t,ef:1};
+  return{c:pswWarp(t,pswPts(w),sw,sh),ef:PSW_EF};
+}
+
+var S={dFea:0,pw:pswNew(),lsize:1,motion:"studio",zoom:1.6,focus:"design",fit:"blur",bg:"#efefef",res:1080,applyAll:true,guides:true,fabric:true,shade:.65,warp:.5,dCurve:0,dWave:0,dPersH:0,dPersV:0,dSkew:0,dWrap:0,dBlur:0,dOp:1,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
 
 /* ---------- design warp: curve, wave, perspective, skew (applied to the print itself) ---------- */
 var WPAD=.45,WEF=1+2*WPAD;
 function hasDWarp(){return !!(S.dCurve||S.dWave||S.dPersH||S.dPersV||S.dSkew||S.dWrap)}
-function dwKey(){return [S.dCurve,S.dWave,S.dPersH,S.dPersV,S.dSkew,S.dWrap,S.dBlur,S.dOp].join(",")}
+function dwKey(){return [S.dCurve,S.dWave,S.dPersH,S.dPersV,S.dSkew,S.dWrap,S.dBlur,S.dOp,S.dFea,pswKey(S.pw)].join(",")}
+/* the print after Feather + Photoshop warp (cached per design); lower resolution while a grid point is being dragged */
+function psSrc(d){
+  if(!(S.dFea>0)&&!pswOn(S.pw))return null;
+  var q=interacting&&pswOn(S.pw)?300:1000,k=S.dFea+"|"+pswKey(S.pw)+"|"+q;
+  if(d._pk===k&&d._pc)return d._pc;
+  d._pc=pswBuild(d.img,d.w,d.h,S.dFea,S.pw,q);d._pk=k;return d._pc;
+}
 function warpedFor(d){
   if(!hasDWarp())return null;
-  var k=[S.dCurve,S.dWave,S.dPersH,S.dPersV,S.dSkew,S.dWrap].join(",");if(d._wk===k&&d._wc)return d._wc;
+  var PS=psSrc(d),k=[S.dCurve,S.dWave,S.dPersH,S.dPersV,S.dSkew,S.dWrap,S.dFea,pswKey(S.pw),interacting?1:0].join(",");if(d._wk===k&&d._wc)return d._wc;
   var sw=Math.max(8,Math.round(Math.min(d.w,1000))),sh=Math.max(8,Math.round(sw*d.h/d.w));
   var CW=Math.round(sw*WEF),CH=Math.round(sh*WEF),px=(CW-sw)/2,py=(CH-sh)/2,i,j;
   var T=document.createElement("canvas");T.width=CW;T.height=CH;var tc=T.getContext("2d");tc.imageSmoothingEnabled=true;tc.imageSmoothingQuality="high";
-  var src=document.createElement("canvas");src.width=sw;src.height=sh;var sc2=src.getContext("2d");sc2.imageSmoothingQuality="high";sc2.drawImage(d.img,0,0,sw,sh);
+  var src=document.createElement("canvas");src.width=sw;src.height=sh;var sc2=src.getContext("2d");sc2.imageSmoothingQuality="high";sc2.drawImage(PS?PS.c:d.img,0,0,sw,sh);
   if(S.dWrap>.001){   // mug wrap: squeeze the print toward the left and right edges like a cylinder
     var wA=S.dWrap*1.25,wS=Math.sin(wA),w2=document.createElement("canvas");w2.width=sw;w2.height=sh;var wx=w2.getContext("2d");wx.imageSmoothingQuality="high";
     for(var wj=0;wj<sw;wj++){var xp=2*(wj+.5)/sw-1,xs=Math.asin(xp*wS)/wA,wc=Math.min(sw-1,Math.max(0,(xs+1)/2*sw-.5));wx.drawImage(src,wc,0,1.2,sh,wj,0,1,sh)}
@@ -677,11 +883,10 @@ function softFor(d,base,ef){
   d._sk=key;d._sc={c:c,fx:c.width/cw,fy:c.height/ch};return d._sc;
 }
 function drawWarpedAt(ctx,d,dw,dh){
-  var w=warpedFor(d),ef=w?WEF:1,ww=dw*ef,hh=dh*ef,sf=softFor(d,w||d.img,ef),a0=ctx.globalAlpha;
+  var PS=psSrc(d),w=warpedFor(d),ef=(w?WEF:1)*(PS?PS.ef:1),ww=dw*ef,hh=dh*ef,base=w||(PS?PS.c:d.img),sf=softFor(d,base,ef),a0=ctx.globalAlpha;
   if(S.dOp<1)ctx.globalAlpha=a0*S.dOp;
   if(sf)ctx.drawImage(sf.c,-ww*sf.fx/2,-hh*sf.fy/2,ww*sf.fx,hh*sf.fy);
-  else if(!w)ctx.drawImage(d.img,-dw/2,-dh/2,dw,dh);
-  else ctx.drawImage(w,-ww/2,-hh/2,ww,hh);
+  else ctx.drawImage(base,-ww/2,-hh/2,ww,hh);
   ctx.globalAlpha=a0;
 }
 
@@ -724,7 +929,7 @@ function blurTo(src,W,H,f){
   return o;
 }
 function buildFabric(b,d,key){
-  var p=b.place,cx=p.x*b.w,cy=p.y*b.h,dwp=p.w*b.w,dhp=dwp*d.h/d.w,a=p.rot*Math.PI/180,ef=(hasDWarp()?WEF:1)*(S.dBlur>0?1.25:1);
+  var p=b.place,cx=p.x*b.w,cy=p.y*b.h,dwp=p.w*b.w,dhp=dwp*d.h/d.w,a=p.rot*Math.PI/180,ef=(hasDWarp()?WEF:1)*(pswOn(S.pw)?PSW_EF:1)*(S.dBlur>0?1.25:1);
   var bw=ef*(Math.abs(dwp*Math.cos(a))+Math.abs(dhp*Math.sin(a))),bh=ef*(Math.abs(dwp*Math.sin(a))+Math.abs(dhp*Math.cos(a)));
   var x0=Math.max(0,Math.floor(cx-bw/2-8)),y0=Math.max(0,Math.floor(cy-bh/2-8)),x1=Math.min(b.w,Math.ceil(cx+bw/2+8)),y1=Math.min(b.h,Math.ceil(cy+bh/2+8));
   var rw=x1-x0,rh=y1-y0;
@@ -946,6 +1151,7 @@ function lgPreload(){var a=[];for(var i=0;i<20;i++)a.push(lgReq(i));return Promi
 var ed=$("editor"),ex=ed.getContext("2d");
 /* where a point of the print ends up after the Warp tab settings (same maths as warpedFor); x,v run -1..1 over the print. Returns px from the print centre. */
 function warpPt(x,v,dw,dh){
+  if(pswOn(S.pw)){var q=pswEval(pswPts(S.pw),(x+1)/2,(v+1)/2);x=(q[0]-.5)*2/PSW_EF;v=(q[1]-.5)*2/PSW_EF;dw*=PSW_EF;dh*=PSW_EF}
   var xn=x;
   if(S.dWrap>.001){var wA=S.dWrap*1.25;xn=Math.sin(x*wA)/Math.sin(wA)}
   var u=(xn+1)/2,sc=Math.max(.15,1+S.dPersH*.55*xn),yo=S.dCurve*.32*dh*(xn*xn-1/3)+S.dWave*.09*dh*Math.sin(u*Math.PI*4);
@@ -953,7 +1159,7 @@ function warpPt(x,v,dw,dh){
   return [xn*dw/2*sx+xo,yT];
 }
 function warpOutline(dw,dh){   // polygon round the warped print, or null when nothing is warped
-  if(!hasDWarp())return null;
+  if(!hasDWarp()&&!pswOn(S.pw))return null;
   var pts=[],N=28,i;
   for(i=0;i<N;i++)pts.push(warpPt(-1+2*i/N,-1,dw,dh));
   for(i=0;i<N;i++)pts.push(warpPt(1,-1+2*i/N,dw,dh));
@@ -985,7 +1191,9 @@ function drawEditor(){
   var ol=warpOutline(dw,dh),hc=[dw/2,dh/2];
   if(ol){ex.beginPath();ol.forEach(function(q,i){i?ex.lineTo(q[0],q[1]):ex.moveTo(q[0],q[1])});ex.closePath();ex.stroke();hc=warpPt(1,1,dw,dh)}
   else ex.strokeRect(-dw/2,-dh/2,dw,dh);
-  ex.fillStyle="#fff";ex.beginPath();ex.arc(hc[0],hc[1],9,0,7);ex.fill();ex.stroke();ex.restore();
+  if(S.pw.edit)pwDrawGrid(ex,dw,dh);
+  else{ex.fillStyle="#fff";ex.beginPath();ex.arc(hc[0],hc[1],9,0,7);ex.fill();ex.stroke()}
+  ex.restore();
 }
 function edPos(e){var r=ed.getBoundingClientRect();return{x:(e.clientX-r.left)*ed.width/r.width,y:(e.clientY-r.top)*ed.height/r.height}}
 var drag=null;
@@ -996,13 +1204,24 @@ ed.addEventListener("pointerdown",function(e){
   var ol=warpOutline(dw,dh),hc=ol?warpPt(1,1,dw,dh):[dw/2,dh/2];
   var hx=cx+hc[0]*c-hc[1]*s,hy=cy+hc[0]*s+hc[1]*c;
   var lx=(m.x-cx)*c+(m.y-cy)*s,ly=-(m.x-cx)*s+(m.y-cy)*c;
-  if(Math.hypot(m.x-hx,m.y-hy)<22){drag={mode:"scale",d0:Math.hypot(m.x-cx,m.y-cy),w0:p.w}}
+  if(S.pw.edit){   // grid dots first
+    var gp=pswPts(S.pw),gi=-1,gb=16,k2;
+    for(k2=0;k2<16;k2++){var dd=Math.hypot(lx-(gp[k2][0]-.5)*dw,ly-(gp[k2][1]-.5)*dh);if(dd<gb){gb=dd;gi=k2}}
+    if(gi>=0){pwCustomize();drag={mode:"pw",i:gi};ed.setPointerCapture(e.pointerId);ed.style.cursor="crosshair";return}
+  }
+  if(!S.pw.edit&&Math.hypot(m.x-hx,m.y-hy)<22){drag={mode:"scale",d0:Math.hypot(m.x-cx,m.y-cy),w0:p.w}}
   else if(ol?inPoly(ol,lx,ly):(Math.abs(lx)<=dw/2&&Math.abs(ly)<=dh/2)){drag={mode:"move",ox:m.x-cx,oy:m.y-cy}}
   else return;
   ed.setPointerCapture(e.pointerId);ed.style.cursor="grabbing";
 });
 ed.addEventListener("pointermove",function(e){
   if(!drag)return;var m=edPos(e),p=curB.place,cw=ed.width,ch=ed.height;
+  if(drag.mode==="pw"){
+    var a2=p.rot*Math.PI/180,c2=Math.cos(a2),s2=Math.sin(a2),dw2=p.w*cw,dh2=dw2*curD.h/curD.w,cx2=p.x*cw,cy2=p.y*ch;
+    var lx2=(m.x-cx2)*c2+(m.y-cy2)*s2,ly2=-(m.x-cx2)*s2+(m.y-cy2)*c2;
+    S.pw.pts[drag.i]=[Math.max(-.6,Math.min(1.6,lx2/dw2+.5)),Math.max(-.6,Math.min(1.6,ly2/dh2+.5))];
+    touch();drawEditor();return;
+  }
   if(drag.mode==="move"){setPlace({x:Math.min(1,Math.max(0,(m.x-drag.ox)/cw)),y:Math.min(1,Math.max(0,(m.y-drag.oy)/ch))})}
   else{var d=Math.hypot(m.x-p.x*cw,m.y-p.y*ch);setPlace({w:Math.min(.95,Math.max(.05,drag.w0*d/Math.max(1,drag.d0)))})}
 });
@@ -1022,10 +1241,32 @@ $("warp").oninput=function(){S.warp=this.value/100;$("warpO").textContent=this.v
 [["dCurve","dCurveO"],["dWave","dWaveO"],["dPersH","dPersHO"],["dPersV","dPersVO"],["dSkew","dSkewO"],["dWrap","dWrapO"]].forEach(function(a){
   $(a[0]).oninput=function(){S[a[0]]=this.value/100;$(a[1]).textContent=this.value;touch();drawEditor()};
 });
+pwSync();
 $("dwReset").onclick=function(){["dCurve","dWave","dPersH","dPersV","dSkew","dWrap"].forEach(function(k){var e=$(k);e.value=0;e.dispatchEvent(new Event("input",{bubbles:true}))})};
-$("dBlur").oninput=function(){S.dBlur=this.value/100;$("dBlurO").textContent=(this.value/5).toFixed(1).replace(/\.0$/,"")+" px";touch();drawEditor()};
+$("dBlur").oninput=function(){S.dBlur=this.value/100;$("dBlurO").textContent=(this.value*.4).toFixed(1).replace(/\.0$/,"")+" px";touch();drawEditor()};
+$("dFea").oninput=function(){S.dFea=+this.value;$("dFeaO").textContent=(+this.value).toFixed(1).replace(/\.0$/,"")+" px";touch();drawEditor()};
+/* Photoshop-style warp: preset + bend + horizontal/vertical, or a free 4x4 grid */
+function pwSync(){
+  var w=S.pw,c=w.pre==="custom";
+  $("pwPre").value=w.pre;$("pwBend").value=w.bend;$("pwBendO").textContent=w.bend+"%";$("pwH").value=w.h;$("pwHO").textContent=w.h+"%";$("pwV").value=w.v;$("pwVO").textContent=w.v+"%";
+  $("pwBend").disabled=c||w.pre==="none";$("pwH").disabled=c;$("pwV").disabled=c;$("pwEdit").checked=!!w.edit;
+}
+$("pwPre").onchange=function(){
+  var w=S.pw,v=this.value;
+  if(v==="custom"){w.pts=pswPts(w).map(function(q){return q.slice()});w.pre="custom"}
+  else{w.pre=v;w.pts=null;w.bend=50;w.h=0;w.v=0}
+  if(v!=="none"&&v!=="custom")w.edit=w.edit;
+  pwSync();touch();drawEditor();
+};
+[["pwBend","bend"],["pwH","h"],["pwV","v"]].forEach(function(a){
+  $(a[0]).oninput=function(){S.pw[a[1]]=+this.value;$(a[0]+"O").textContent=this.value+"%";touch();drawEditor()};
+});
+$("pwEdit").onchange=function(){S.pw.edit=this.checked;drawEditor()};
+$("pwReset").onclick=function(){S.pw=Object.assign(pswNew(),{edit:S.pw.edit});pwSync();touch();drawEditor()};
+function pwCustomize(){var w=S.pw;if(w.pre!=="custom"||!w.pts){w.pts=pswPts(w).map(function(q){return q.slice()});w.pre="custom";pwSync()}}
+function pwDrawGrid(c,dw,dh){pswDrawGrid(c,pswPts(S.pw),dw,dh,1)}
 $("dOp").oninput=function(){S.dOp=this.value/100;$("dOpO").textContent=this.value+"%";touch();drawEditor()};
-$("dsReset").onclick=function(){[["dBlur",0],["dOp",100]].forEach(function(a){var e=$(a[0]);e.value=a[1];e.dispatchEvent(new Event("input",{bubbles:true}))})};
+$("dsReset").onclick=function(){[["dFea",0],["dBlur",0],["dOp",100]].forEach(function(a){var e=$(a[0]);e.value=a[1];e.dispatchEvent(new Event("input",{bubbles:true}))})};
 $("size").oninput=function(){setPlace({w:this.value/100})};
 $("rot").oninput=function(){setPlace({rot:+this.value})};
 $("centerBtn").onclick=function(){setPlace({x:.5})};
@@ -2128,8 +2369,16 @@ $("zipI").onclick=function(){saveZip(results2.slice().reverse(),"image-reels-"+s
 
 /* ---------- video template: a real shirt video, your design in every frame (hands stay in front) ---------- */
 var TP={tr:null,vid:null,url:null,src:null,sctx:null,layer:null,hand:null,msk:null,ov:null,sub:null,list:[],cur:null,loaded:"",prevF:0,play:false,busy:false};window.__TP=TP;
-var TC={sc:1,dx:0,dy:0,sh:.8,fw:.6,zf:1,tx:.6,vm:.6,bl:0,res:1080,rot:0,curve:0,wave:0,ph:0,pv:0,sk:0};
+var TC={fea:0,pw:pswNew(),sc:1,dx:0,dy:0,sh:.8,fw:.6,zf:1,tx:.6,vm:.6,bl:0,res:1080,rot:0,curve:0,wave:0,ph:0,pv:0,sk:0};
 function tHasWarp(){return !!(TC.curve||TC.wave||TC.ph||TC.pv||TC.sk)}
+function tEf(){return (tHasWarp()?WEF:1)*(pswOn(TC.pw)?PSW_EF:1)}
+function tPSKey(){return (TC.fea||0)+"|"+pswKey(TC.pw)}
+function tplPS(d){   // feather + Photoshop warp stage (cached per design); low resolution while a grid dot is dragged
+  var fea=TC.fea||0,w=TC.pw;if(!(fea>0)&&!pswOn(w))return null;
+  var q=tFast&&pswOn(w)?300:1100,k=fea+"|"+pswKey(w)+"|"+q;
+  if(d._tpk===k&&d._tpc)return d._tpc;
+  d._tpc=pswBuild(d.img,d.w,d.h,fea,w,q);d._tpk=k;return d._tpc;
+}
 var tdesigns=[],tcur=null,results3=[];
 function sayT(t){$("zipTS").textContent=t}
 function tStatus(t){$("tStatus").textContent=t||""}
@@ -2230,9 +2479,10 @@ function tplDesignCanvas(d){
     var sc=Math.min(1,LIM/Math.max(d.w,d.h)),c=mk(Math.max(2,Math.round(d.w*sc)),Math.max(2,Math.round(d.h*sc))),x=c.getContext("2d");
     x.imageSmoothingQuality="high";x.drawImage(d.img,0,0,c.width,c.height);d._tc=c;
   }
-  if(!tHasWarp())return d._tc;
-  var key=[TC.curve,TC.wave,TC.ph,TC.pv,TC.sk,LIM].join(",");if(d._twk===key&&d._twc)return d._twc;
-  var base=d._tc,sw=base.width,sh=base.height,CW=Math.round(sw*WEF),CH=Math.round(sh*WEF),px=(CW-sw)/2,py=(CH-sh)/2,i,j;
+  var PS=tplPS(d),base0=PS?PS.c:d._tc;
+  if(!tHasWarp())return base0;
+  var key=[TC.curve,TC.wave,TC.ph,TC.pv,TC.sk,LIM,tPSKey()].join(",");if(d._twk===key&&d._twc)return d._twc;
+  var base=base0,sw=base.width,sh=base.height,CW=Math.round(sw*WEF),CH=Math.round(sh*WEF),px=(CW-sw)/2,py=(CH-sh)/2,i,j;
   var T=mk(CW,CH),tc=T.getContext("2d",{willReadFrequently:true});tc.imageSmoothingEnabled=true;tc.imageSmoothingQuality=tFast?"low":"high";
   var ST=tFast?2:1;
   for(i=0;i<sw;i+=ST){
@@ -2280,9 +2530,9 @@ function tRtFrame(v){
 function tplSoft(base,d,r,s){
   // a touch of ink softness: blur the design once (cached) instead of blurring every video frame
   // base = fine default softness for big prints; TC.bl = extra Gaussian radius in pixels of a 1080-wide video (like Photoshop's Gaussian Blur radius)
-  var px=r[2]*s*(tHasWarp()?WEF:1),bl=(TC.bl||0)+.5*(TC.vm||0),def=px<500?0:.45,rr=def+bl*s/1.5;if(rr<=0)return base;
+  var px=r[2]*s*tEf(),bl=(TC.bl||0)+.5*(TC.vm||0),def=px<500?0:.45,rr=def+bl*s/1.5;if(rr<=0)return base;
   var rad=Math.round(rr*base.width/px*20)/20;if(rad<.05)return base;
-  var key=rad+"|"+(d._twk||"")+"|"+base.width;if(d._tsk===key&&d._tsc)return d._tsc;
+  var key=rad+"|"+(d._twk||"")+"|"+base.width+"|"+tPSKey();if(d._tsk===key&&d._tsc)return d._tsc;
   var c=mk(base.width,base.height),x=c.getContext("2d");
   if("filter" in x){x.filter="blur("+rad+"px)";x.drawImage(base,0,0);x.filter="none";d._tsk=key;d._tsc=c;return c}
   return base;
@@ -2327,7 +2577,7 @@ function tplRimClean(id,w,h,P,r){
 
 /* ---------- Image marketing: PNG designs on shirt and mug photos, downloaded as JPEG ---------- */
 var MK={mocks:[],designs:[],cur:null,curD:null,kind:"all",touched:false,dl:false,libDone:false,busy:false,uid:0};
-var MKD={shirt:{x:.5,y:.4,w:.34,rot:0,op:1,sh:.7,wr:0,cv:0,wv:0,ph:0,pv:0,sk:0,bl:0},mug:{x:.5,y:.5,w:.3,rot:0,op:1,sh:.6,wr:.35,cv:0,wv:0,ph:0,pv:0,sk:0,bl:0}};
+var MKD={shirt:{x:.5,y:.4,w:.34,rot:0,op:1,sh:.7,wr:0,cv:0,wv:0,ph:0,pv:0,sk:0,bl:0,fe:0},mug:{x:.5,y:.5,w:.3,rot:0,op:1,sh:.6,wr:.35,cv:0,wv:0,ph:0,pv:0,sk:0,bl:0,fe:0}};
 var mkCv=$("mkCv"),mkX=mkCv.getContext("2d"),mkGeo=null,mkDrag=null;
 function mkC(w,h){var c=document.createElement("canvas");c.width=Math.max(1,w);c.height=Math.max(1,h);return c}
 function mkSay(t,bad){var e=$("mkS");e.textContent=t||"";e.style.color=bad?"#c0392b":""}
@@ -2400,10 +2650,12 @@ mkWire($("mkDropD"),$("mkFileD"),function(f){
 /* the design with warp applied: mug wrap (cylinder), curve, wave, perspective, skew. Returns the canvas and how much bigger than the design box it is (room for the bending) */
 function mkWrapped(d,pl,maxW){
   var sw=Math.max(8,Math.min(d.w,maxW)),sh=Math.max(8,Math.round(sw*d.h/d.w)),wr=pl.wr||0;
-  var any=wr>.001||pl.cv||pl.wv||pl.ph||pl.pv||pl.sk,key=[wr,pl.cv,pl.wv,pl.ph,pl.pv,pl.sk,sw].join(",");
+  var any=wr>.001||pl.cv||pl.wv||pl.ph||pl.pv||pl.sk,pw=pl.pw||null,fe=pl.fe||0,q=MK.dragging&&pswOn(pw)?300:Math.min(1100,sw),key=[wr,pl.cv,pl.wv,pl.ph,pl.pv,pl.sk,sw,fe,pswKey(pw),q].join(",");
   if(d.wc&&d.wk===key)return d.wc;
-  var src=mkC(sw,sh),sx=src.getContext("2d");sx.imageSmoothingQuality="high";sx.drawImage(d.img,0,0,sw,sh);
-  var res={c:src,ef:1};
+  var PS=pswBuild(d.img,d.w,d.h,fe,pw,q);
+  if(PS&&!any){d.wc={c:PS.c,ef:PS.ef};d.wk=key;return d.wc}
+  var src=mkC(sw,sh),sx=src.getContext("2d");sx.imageSmoothingQuality="high";sx.drawImage(PS?PS.c:d.img,0,0,sw,sh);
+  var pe=PS?PS.ef:1,res={c:src,ef:pe};
   if(any){
     var cur=src;
     if(wr>.001){
@@ -2422,7 +2674,7 @@ function mkWrapped(d,pl,maxW){
       var v=Math.max(-1.6,Math.min(1.6,(jj+.5-CH/2)/(sh/2))),sx2=Math.max(.15,1+pl.pv*.55*v),xo=pl.sk*.4*sw*v;
       oc.drawImage(T,0,jj,CW,1,(CW-CW*sx2)/2+xo,jj,CW*sx2,1.15);
     }
-    res={c:O,ef:EF};
+    res={c:O,ef:EF*pe};
   }
   d.wc=res;d.wk=key;return res;
 }
@@ -2432,7 +2684,7 @@ function mkCompose(m,d,cv,sc){
   cv.width=W;cv.height=H;var x=cv.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,W,H);x.imageSmoothingQuality="high";x.drawImage(m.img,R.sx,R.sy,R.sw,R.sh,0,0,W,H);
   if(!d)return null;
   var pl=m.pl,dw=pl.w*W,dh=dw*d.h/d.w,cx=pl.x*W,cy=pl.y*H,r=pl.rot*Math.PI/180;
-  var wp=mkWrapped(d,pl,Math.min(1600,Math.ceil(dw*1.4))),wcv=wp.c,dwE=dw*wp.ef,dhE=dh*wp.ef,rb=pl.bl>0?pl.bl*(W/2000):0,pb=Math.ceil(rb*3)+2;
+  var wp=mkWrapped(d,pl,Math.min(1600,Math.ceil(dw*1.4))),wcv=wp.c,dwE=dw*wp.ef,dhE=dh*wp.ef,rb=pl.bl>0?pl.bl*.5*(W/2000):0,pb=Math.ceil(rb*3)+2;
   var ex=Math.abs(Math.cos(r))*dwE/2+Math.abs(Math.sin(r))*dhE/2+pb,ey=Math.abs(Math.sin(r))*dwE/2+Math.abs(Math.cos(r))*dhE/2+pb;
   var bx0=Math.max(0,Math.floor(cx-ex)),by0=Math.max(0,Math.floor(cy-ey)),bx1=Math.min(W,Math.ceil(cx+ex)),by1=Math.min(H,Math.ceil(cy+ey)),LW=bx1-bx0,LH=by1-by0;
   var geo={cx:cx,cy:cy,dw:dw,dh:dh,r:r};
@@ -2486,17 +2738,21 @@ function mkHandles(g){
   hp.forEach(function(p){x.beginPath();x.arc(p[0]*g.dw/2,p[1]*g.dh/2,7*k,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle="#111";x.lineWidth=1.5*k;x.stroke()});
   x.beginPath();x.moveTo(0,-g.dh/2);x.lineTo(0,-g.dh/2-24*k);x.strokeStyle="#fff";x.lineWidth=2*k;x.stroke();
   x.beginPath();x.arc(0,-g.dh/2-24*k,7*k,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle="#111";x.lineWidth=1.5*k;x.stroke();
+  if(MK.pwEdit){var mm=mkCur();if(mm)pswDrawGrid(x,pswPts(mkPw(mm)),g.dw,g.dh,k)}
   x.restore();
 }
 function mkPt(e){var r=mkCv.getBoundingClientRect();return {x:(e.clientX-r.left)*mkCv.width/r.width,y:(e.clientY-r.top)*mkCv.height/r.height}}
 mkCv.addEventListener("pointerdown",function(e){
   var m=mkCur();if(!m||!mkGeo||!mkDes())return;
   var p=mkPt(e),g=mkGeo,k=mkCv.width/560,dx=p.x-g.cx,dy=p.y-g.cy,c=Math.cos(-g.r),s=Math.sin(-g.r),lx=dx*c-dy*s,ly=dx*s+dy*c,mode=null;
-  if(Math.hypot(lx,ly+g.dh/2+24*k)<=14*k)mode="rot";
-  else if(Math.abs(Math.abs(lx)-g.dw/2)<=14*k&&Math.abs(Math.abs(ly)-g.dh/2)<=14*k)mode="size";
+  var gi=-1;
+  if(MK.pwEdit){var gp=pswPts(mkPw(m)),gb=16*k,k2;for(k2=0;k2<16;k2++){var dd=Math.hypot(lx-(gp[k2][0]-.5)*g.dw,ly-(gp[k2][1]-.5)*g.dh);if(dd<gb){gb=dd;gi=k2}}}
+  if(gi>=0){mkPwCustomize(m);mode="pw";MK.dragging=true}
+  else if(!MK.pwEdit&&Math.hypot(lx,ly+g.dh/2+24*k)<=14*k)mode="rot";
+  else if(!MK.pwEdit&&Math.abs(Math.abs(lx)-g.dw/2)<=14*k&&Math.abs(Math.abs(ly)-g.dh/2)<=14*k)mode="size";
   else if(Math.abs(lx)<=g.dw/2&&Math.abs(ly)<=g.dh/2)mode="move";
   if(!mode)return;
-  mkDrag={mode:mode,sx:p.x,sy:p.y,x0:m.pl.x,y0:m.pl.y,w0:m.pl.w,d0:Math.hypot(dx,dy)||1};
+  mkDrag={gi:gi,mode:mode,sx:p.x,sy:p.y,x0:m.pl.x,y0:m.pl.y,w0:m.pl.w,d0:Math.hypot(dx,dy)||1};
   mkCv.setPointerCapture(e.pointerId);e.preventDefault();
 });
 mkCv.addEventListener("pointermove",function(e){
@@ -2506,12 +2762,17 @@ mkCv.addEventListener("pointermove",function(e){
     mkCv.style.cursor=(Math.hypot(lx,ly+g.dh/2+24*k)<=14*k)?"grab":(Math.abs(Math.abs(lx)-g.dw/2)<=14*k&&Math.abs(Math.abs(ly)-g.dh/2)<=14*k)?"nwse-resize":(Math.abs(lx)<=g.dw/2&&Math.abs(ly)<=g.dh/2)?"move":"default";return;
   }
   var D=mkDrag;
+  if(D.mode==="pw"){
+    var kk=mkCv.width/560,dx2=p.x-g.cx,dy2=p.y-g.cy,c2=Math.cos(-g.r),s2=Math.sin(-g.r),lx2=dx2*c2-dy2*s2,ly2=dx2*s2+dy2*c2;
+    mkPw(m).pts[D.gi]=[Math.max(-.6,Math.min(1.6,lx2/g.dw+.5)),Math.max(-.6,Math.min(1.6,ly2/g.dh+.5))];
+    MK.touched=true;mkSpread();mkDraw();return;
+  }
   if(D.mode==="move"){m.pl.x=Math.min(1.2,Math.max(-.2,D.x0+(p.x-D.sx)/mkCv.width));m.pl.y=Math.min(1.2,Math.max(-.2,D.y0+(p.y-D.sy)/mkCv.height))}
   else if(D.mode==="size"){m.pl.w=Math.min(.95,Math.max(.04,D.w0*Math.hypot(p.x-g.cx,p.y-g.cy)/D.d0))}
   else{var a=Math.atan2(p.y-g.cy,p.x-g.cx)*180/Math.PI+90;a=((a+540)%360)-180;if(Math.abs(a)<4)a=0;m.pl.rot=Math.round(a)}
   MK.touched=true;mkSpread();mkSync();mkDraw();
 });
-["pointerup","pointercancel"].forEach(function(ev){mkCv.addEventListener(ev,function(){if(mkDrag){mkDrag=null;updateSteps()}})});
+["pointerup","pointercancel"].forEach(function(ev){mkCv.addEventListener(ev,function(){if(mkDrag){var wasPw=mkDrag.mode==="pw";mkDrag=null;MK.dragging=false;if(wasPw){mkPwSync(mkCur());mkDraw()}updateSteps()}})});
 function mkSync(){
   var m=mkCur();if(!m)return;var p=m.pl;
   $("mkW").value=Math.round(p.w*100);$("mkWO").textContent=Math.round(p.w*100);
@@ -2522,9 +2783,10 @@ function mkSync(){
   var c=m.crop||{a:0,z:1,x:.5,y:.5};
   $("mkCrA").value=String(c.a);$("mkCrZ").value=Math.round(c.z*100);$("mkCrZO").textContent=Math.round(c.z*100);
   $("mkCrX").value=Math.round(c.x*100);$("mkCrXO").textContent=Math.round(c.x*100);$("mkCrY").value=Math.round(c.y*100);$("mkCrYO").textContent=Math.round(c.y*100);
-  [["mkBl","bl",1],["mkCv2","cv",100],["mkWv","wv",100],["mkPh","ph",100],["mkPv","pv",100],["mkSk","sk",100]].forEach(function(a){var v=Math.round((p[a[1]]||0)*a[2]);$(a[0]).value=v;$(a[0]+"O").textContent=v});
+  mkPwSync(m);
+  [["mkFe","fe",1],["mkBl","bl",1],["mkCv2","cv",100],["mkWv","wv",100],["mkPh","ph",100],["mkPv","pv",100],["mkSk","sk",100]].forEach(function(a){var v=Math.round((p[a[1]]||0)*a[2]);$(a[0]).value=v;$(a[0]+"O").textContent=v});
 }
-[["mkW","w",.01],["mkRot","rot",1],["mkSh","sh",.01],["mkWr","wr",.01],["mkOp","op",.01],["mkBl","bl",1],["mkCv2","cv",.01],["mkWv","wv",.01],["mkPh","ph",.01],["mkPv","pv",.01],["mkSk","sk",.01]].forEach(function(a){
+[["mkW","w",.01],["mkRot","rot",1],["mkSh","sh",.01],["mkWr","wr",.01],["mkOp","op",.01],["mkFe","fe",1],["mkBl","bl",1],["mkCv2","cv",.01],["mkWv","wv",.01],["mkPh","ph",.01],["mkPv","pv",.01],["mkSk","sk",.01]].forEach(function(a){
   $(a[0]).oninput=function(){var m=mkCur();if(!m)return;m.pl[a[1]]=this.value*a[2];if(a[1]==="rot")m.pl.rot=+this.value;MK.touched=true;mkSpread();$(a[0]+"O").textContent=this.value;mkDraw();updateSteps()};
 });
 function mkSetCrop(m,nc){   // change the crop and move the print so it stays on the same spot of the fabric
@@ -2541,7 +2803,27 @@ $("mkCrA").onchange=function(){var m=mkCur(),c=mkCropNow();if(!m)return;mkSetCro
 $("mkRstC").onclick=function(){var m=mkCur();if(!m)return;mkSetCrop(m,{a:0,z:1,x:.5,y:.5})};
 function mkReset(keys){var m=mkCur();if(!m)return;keys.forEach(function(k){m.pl[k]=0});if(keys.indexOf("op")>=0)m.pl.op=1;mkSpread();mkSync();mkDraw()}
 $("mkRstW").onclick=function(){var m=mkCur();mkReset(["cv","wv","ph","pv","sk"]);if(m){m.pl.wr=MKD[m.kind].wr;mkSpread();mkSync();mkDraw()}};
-$("mkRstB").onclick=function(){mkReset(["bl","op"])};
+$("mkRstB").onclick=function(){mkReset(["fe","bl","op"])};
+/* Photoshop-style warp for the Image marketing tab (state lives in the placement, so every mockup of the same kind can share it) */
+function mkPw(m){return m.pl.pw||(m.pl.pw=pswNew())}
+function mkPwSync(m){
+  var w=mkPw(m),c=w.pre==="custom";
+  $("mkPwPre").value=w.pre;$("mkPwB").value=w.bend;$("mkPwBO").textContent=w.bend+"%";$("mkPwH").value=w.h;$("mkPwHO").textContent=w.h+"%";$("mkPwV").value=w.v;$("mkPwVO").textContent=w.v+"%";
+  $("mkPwB").disabled=c||w.pre==="none";$("mkPwH").disabled=c;$("mkPwV").disabled=c;$("mkPwEdit").checked=!!MK.pwEdit;
+}
+function mkPwChanged(){mkSpread();MK.touched=true;mkPwSync(mkCur());mkDraw();updateSteps()}
+$("mkPwPre").onchange=function(){
+  var m=mkCur();if(!m)return;var w=mkPw(m),v=this.value;
+  if(v==="custom"){w.pts=pswPts(w).map(function(q){return q.slice()});w.pre="custom"}
+  else{w.pre=v;w.pts=null;w.bend=50;w.h=0;w.v=0}
+  mkPwChanged();
+};
+[["mkPwB","bend"],["mkPwH","h"],["mkPwV","v"]].forEach(function(a){
+  $(a[0]).oninput=function(){var m=mkCur();if(!m)return;mkPw(m)[a[1]]=+this.value;mkPwChanged()};
+});
+$("mkPwEdit").onchange=function(){MK.pwEdit=this.checked;mkDraw()};
+$("mkPwReset").onclick=function(){var m=mkCur();if(!m)return;m.pl.pw=pswNew();mkPwChanged()};
+function mkPwCustomize(m){var w=mkPw(m);if(w.pre!=="custom"||!w.pts){w.pts=pswPts(w).map(function(q){return q.slice()});w.pre="custom"}}
 $("mkQ").oninput=function(){$("mkQO").textContent=this.value};
 $("mkCenter").onclick=function(){var m=mkCur();if(!m)return;var b=m.def||MKD[m.kind],cr=m.crop&&(m.crop.a>0||m.crop.z>1);m.pl.x=cr?.5:b.x;m.pl.y=cr?.5:b.y;MK.touched=true;mkSpread();mkDraw();updateSteps()};
 $("mkGuides").onchange=function(){mkDraw()};
@@ -2601,7 +2883,7 @@ $("mkDlAll").onclick=async function(){
   MK.busy=false;
 };
 
-setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-13"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
+setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-14"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
 function tplHandPaint(tr,s,kw,kh,hx0,hy0,hw,hh){
   // works at the resolution of the supplied cut-out (half the plate): four times fewer pixels to read back and loop over; the result is stretched smoothly onto the print box
   var hx=TP.hx,mx2=TP.mx2,k3=TP.layer.width/kw,none=false;
@@ -2750,7 +3032,7 @@ function tplDraw(ctx,W,H,f,d){
   ctx.drawImage(TP.src,0,0,tr.w,tr.h,0,0,W,H);
   if(!d)return;
   if(!TP.layer||TP.layer.width!==W||TP.layer.height!==H){TP.layer=mk(W,H);TP.hand=mk(W,H);TP.lx=TP.layer.getContext("2d");TP.hx=TP.hand.getContext("2d");TP.msk=mk(L.skin[2],L.skin[3]);TP.mx=TP.msk.getContext("2d");TP.msk2=mk(L.skin[2],L.skin[3]);TP.mx2=TP.msk2.getContext("2d");TP.ov=mk(L.shade[2],L.shade[3]);TP.ox=TP.ov.getContext("2d")}
-  var lx=TP.lx,img=tplSoft(tplDesignCanvas(d),d,tplRect(d),s),r=tplRect(d),i,j,q,ef=tHasWarp()?WEF:1,rw=r[2]*ef,rh=r[3]*ef,rcx=r[0]+r[2]/2,rcy=r[1]+r[3]/2,ca=Math.cos(TC.rot*Math.PI/180),sa=Math.sin(TC.rot*Math.PI/180);
+  var lx=TP.lx,img=tplSoft(tplDesignCanvas(d),d,tplRect(d),s),r=tplRect(d),i,j,q,ef=tEf(),rw=r[2]*ef,rh=r[3]*ef,rcx=r[0]+r[2]/2,rcy=r[1]+r[3]/2,ca=Math.cos(TC.rot*Math.PI/180),sa=Math.sin(TC.rot*Math.PI/180);
   var affine=Math.abs(Hm[6])<1e-7&&Math.abs(Hm[7])<1e-7,bend=tr.bi&&TC.fw>0&&!TP.noBend,N=bend?12:(affine?1:8);
   var bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9,cc=[[0,0],[1,0],[0,1],[1,1]],cp=[];
   for(i=0;i<4;i++){var lx0=(cc[i][0]-.5)*rw,ly0=(cc[i][1]-.5)*rh,pd=tplProj(Hm,rcx+lx0*ca-ly0*sa,rcy+lx0*sa+ly0*ca,s);bx0=Math.min(bx0,pd[0]);by0=Math.min(by0,pd[1]);bx1=Math.max(bx1,pd[0]);by1=Math.max(by1,pd[1]);cp[i]=pd}
@@ -2937,8 +3219,31 @@ function tDrawHandles(){
   x.beginPath();q.p.forEach(function(a,i){i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1])});x.closePath();x.stroke();x.setLineDash([]);
   x.beginPath();x.moveTo(q.mid[0],q.mid[1]);x.lineTo(q.rot[0],q.rot[1]);x.stroke();
   x.fillStyle="#fff";x.strokeStyle="#111";x.lineWidth=1.5*hk;
-  q.p.concat([q.rot]).forEach(function(a,i){x.beginPath();x.arc(a[0],a[1],(i===4?6:5)*hk,0,Math.PI*2);x.fill();x.stroke()});
+  if(TC.pwEdit){tGridDraw(x,q,hk)}
+  else q.p.concat([q.rot]).forEach(function(a,i){x.beginPath();x.arc(a[0],a[1],(i===4?6:5)*hk,0,Math.PI*2);x.fill();x.stroke()});
   x.restore();
+}
+/* unit square (u,v 0..1) -> the print quad on the preview (projective) */
+function tUnitH(p){
+  var x0=p[0][0],y0=p[0][1],x1=p[1][0],y1=p[1][1],x2=p[2][0],y2=p[2][1],x3=p[3][0],y3=p[3][1];
+  var dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/den,h=(dx1*dy3-dx3*dy1)/den;
+  return [x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h,1];
+}
+function tUnitPt(m,u,v){var z=m[6]*u+m[7]*v+1;return [(m[0]*u+m[1]*v+m[2])/z,(m[3]*u+m[4]*v+m[5])/z]}
+function tGridDraw(x,q,hk){
+  var m=tUnitH(q.p),pts=pswPts(TC.pw),i,k,e,a;
+  function P(u,v){e=pswEval(pts,u,v);return tUnitPt(m,e[0],e[1])}
+  function line(f){x.beginPath();for(i=0;i<=24;i++){a=f(i/24);i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1])}x.stroke()}
+  x.lineJoin="round";x.setLineDash([]);
+  x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=3.2*hk;
+  for(k=0;k<4;k++){line(function(t){return P(t,k/3)});line(function(t){return P(k/3,t)})}
+  x.strokeStyle="#ff4a2b";x.lineWidth=1.4*hk;
+  for(k=0;k<4;k++){line(function(t){return P(t,k/3)});line(function(t){return P(k/3,t)})}
+  x.strokeStyle="rgba(255,74,43,.55)";x.lineWidth=hk;x.setLineDash([4*hk,4*hk]);
+  var j;for(j=0;j<4;j++){x.beginPath();for(i=0;i<4;i++){a=tUnitPt(m,pts[j*4+i][0],pts[j*4+i][1]);i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1])}x.stroke()}
+  for(i=0;i<4;i++){x.beginPath();for(j=0;j<4;j++){a=tUnitPt(m,pts[j*4+i][0],pts[j*4+i][1]);j?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1])}x.stroke()}
+  x.setLineDash([]);
+  for(k=0;k<16;k++){a=tUnitPt(m,pts[k][0],pts[k][1]);var cr=(k===0||k===3||k===12||k===15);x.beginPath();x.arc(a[0],a[1],(cr?7:6)*hk,0,7);x.fillStyle=cr?"#ff4a2b":"#fff";x.fill();x.lineWidth=2*hk;x.strokeStyle="#ff4a2b";x.stroke()}
 }
 function tSyncUI(){
   var v=function(id,o,val,suf){var e=$(id);e.value=Math.max(+e.min,Math.min(+e.max,val));$(o).textContent=Math.round(val)+(suf||"")};
@@ -2957,7 +3262,14 @@ function tSyncUI(){
   }
   tPrevCv.addEventListener("pointerdown",function(e){
     if(!TP.vid||!tcur||exporting)return;
-    var p=pt(e),h=hit(p);if(!h)return;
+    var p=pt(e),h=null;
+    if(TC.pwEdit){   // grid dots first
+      var q0=tQuad();
+      if(q0){var m0=tUnitH(q0.p),gp=pswPts(TC.pw),gb=16*(tPrevCv.width/360),gi=-1,k2,a0;
+        for(k2=0;k2<16;k2++){a0=tUnitPt(m0,gp[k2][0],gp[k2][1]);var dd=Math.hypot(p[0]-a0[0],p[1]-a0[1]);if(dd<gb){gb=dd;gi=k2}}
+        if(gi>=0){tPwCustomize();TP.play=false;$("tPlay").textContent="Play";drag={k:"pw",i:gi,m:inv3(m0)};tFast=true;try{tPrevCv.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();return}}
+    }
+    h=hit(p);if(!h||(TC.pwEdit&&h!=="move"))return;
     TP.play=false;$("tPlay").textContent="Play";
     var r=tplRect(tcur),cx=r[0]+r[2]/2,cy=r[1]+r[3]/2,rp=toRef(p);
     drag={k:h,p0:rp,dx:TC.dx,dy:TC.dy,sc:TC.sc,c:[cx,cy],d0:Math.hypot(rp[0]-cx,rp[1]-cy)||1};
@@ -2967,6 +3279,10 @@ function tSyncUI(){
   tPrevCv.addEventListener("pointermove",function(e){
     var p=pt(e);
     if(!drag){if(TP.vid&&tcur&&!exporting){var h=hit(p);tPrevCv.style.cursor=h==="move"?"move":h==="size"?"nwse-resize":h==="rot"?"grab":"default"}return}
+    if(drag.k==="pw"){
+      var iv=drag.m,zz=iv[6]*p[0]+iv[7]*p[1]+iv[8],uu=(iv[0]*p[0]+iv[1]*p[1]+iv[2])/zz,vv=(iv[3]*p[0]+iv[4]*p[1]+iv[5])/zz;
+      TC.pw.pts[drag.i]=[Math.max(-.6,Math.min(1.6,uu)),Math.max(-.6,Math.min(1.6,vv))];tUpdate();return;
+    }
     var rp=toRef(p),bb=TP.tr.bbox;
     if(drag.k==="move"){TC.dx=drag.dx+(rp[0]-drag.p0[0])/bb[2];TC.dy=drag.dy+(rp[1]-drag.p0[1])/bb[3];
       TC.dx=Math.max(-1,Math.min(1,TC.dx));TC.dy=Math.max(-1,Math.min(1,TC.dy))}
@@ -2974,7 +3290,7 @@ function tSyncUI(){
     else{var a=Math.atan2(rp[1]-drag.c[1],rp[0]-drag.c[0])*180/Math.PI+90;if(a>180)a-=360;if(Math.abs(a)<3)a=0;TC.rot=a}
     tSyncUI();tUpdate();
   });
-  function end(){drag=null}
+  function end(){var wasPw=drag&&drag.k==="pw";drag=null;if(wasPw){tFast=false;tPwSync();tUpdate()}}
   tPrevCv.addEventListener("pointerup",end);tPrevCv.addEventListener("pointercancel",end);
 })();
 var tLoop=0;
@@ -2996,6 +3312,27 @@ $("tSh").oninput=function(){TC.sh=this.value/100;$("tShO").textContent=this.valu
 $("tTx").oninput=function(){TC.tx=this.value/100;$("tTxO").textContent=this.value+"%";tUpdate()};
 $("tVm").oninput=function(){TC.vm=this.value/100;$("tVmO").textContent=this.value+"%";tUpdate()};
 $("tBl").oninput=function(){TC.bl=+this.value;$("tBlO").textContent=(+this.value)+" px";tUpdate()};
+$("tFe").oninput=function(){TC.fea=+this.value;$("tFeO").textContent=(+this.value).toFixed(1).replace(/\.0$/,"")+" px";tFast=true;tUpdate()};
+$("tFe").onchange=function(){tFast=false;tUpdate()};
+function tPwSync(){
+  var w=TC.pw,c=w.pre==="custom";
+  $("tPwPre").value=w.pre;$("tPwB").value=w.bend;$("tPwBO").textContent=w.bend+"%";$("tPwH").value=w.h;$("tPwHO").textContent=w.h+"%";$("tPwV").value=w.v;$("tPwVO").textContent=w.v+"%";
+  $("tPwB").disabled=c||w.pre==="none";$("tPwH").disabled=c;$("tPwV").disabled=c;$("tPwEdit").checked=!!TC.pwEdit;
+}
+$("tPwPre").onchange=function(){
+  var w=TC.pw,v=this.value;
+  if(v==="custom"){w.pts=pswPts(w).map(function(q){return q.slice()});w.pre="custom"}
+  else{w.pre=v;w.pts=null;w.bend=50;w.h=0;w.v=0}
+  tPwSync();tFast=false;tUpdate();
+};
+[["tPwB","bend"],["tPwH","h"],["tPwV","v"]].forEach(function(a){
+  $(a[0]).oninput=function(){TC.pw[a[1]]=+this.value;$(a[0]+"O").textContent=this.value+"%";tFast=true;tUpdate()};
+  $(a[0]).onchange=function(){tFast=false;tUpdate()};
+});
+$("tPwEdit").onchange=function(){TC.pwEdit=this.checked;tUpdate()};
+$("tPwReset").onclick=function(){TC.pw=pswNew();tPwSync();tFast=false;tUpdate()};
+function tPwCustomize(){var w=TC.pw;if(w.pre!=="custom"||!w.pts){w.pts=pswPts(w).map(function(q){return q.slice()});w.pre="custom";tPwSync()}}
+tPwSync();
 $("tFw").oninput=function(){TC.fw=this.value/100;$("tFwO").textContent=this.value+"%";tUpdate()};
 $("tZf").oninput=function(){TC.zf=this.value/100;$("tZfO").textContent=this.value+"%";tUpdate()};
 $("tRes").onchange=function(){TC.res=+this.value};
@@ -3043,7 +3380,7 @@ $("tSample").onclick=function(){
 $("fastT").onchange=function(){FAST=this.checked;["fastS","fastI","fastT"].forEach(function(o){$(o).checked=FAST})};
 function tLock(on){
   exporting=on;$("tCancel").classList.toggle("hide",!on);$("tBar").style.display=on?"block":"none";
-  ["tSc","tRot","tDx","tDy","tSh","tRes","tFw","tZf","tTx","tVm","tBl","tPReset","tTpl","tFile","vFile","tSample","tCurve","tWave","tPH","tPV","tSk","tWReset"].forEach(function(i){$(i).disabled=on});
+  ["tSc","tRot","tDx","tDy","tSh","tRes","tFw","tZf","tTx","tVm","tBl","tPReset","tTpl","tFile","vFile","tSample","tCurve","tWave","tPH","tPV","tSk","tWReset","tFe","tPwPre","tPwB","tPwH","tPwV","tPwEdit","tPwReset"].forEach(function(i){$(i).disabled=on});
   if(on){TP.play=false;$("tPlay").textContent="Play"}
   tRender();
 }
@@ -3132,6 +3469,6 @@ refresh();requestAnimationFrame(frame);requestAnimationFrame(frame2);
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){if(x.nodeType===1){if(x.matches&&x.matches("output"))enhance(x);scan(x)}})})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-13</div>
+<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-14</div>
 </body>
 </html>
