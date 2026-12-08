@@ -302,6 +302,7 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
         <div class="pane" id="sp-music">
           <p class="hint" style="margin-top:0">It plays under the 10 second video.</p>
           <div class="ctl hide" id="sNasBox" style="margin-top:0;margin-bottom:10px"><label for="sNas">Music library on the NAS</label><select id="sNas"><option value="">Choose a song…</option></select></div>
+          <div class="ctl" style="margin-top:0;margin-bottom:10px"><label for="sFun">😄 Funny music (built-in)</label><select id="sFun"><option value="">Choose a funny track…</option></select></div>
           <label class="drop" id="sDrop"><strong>Add music</strong><span>Drop a file or click to browse · MP3, WAV, M4A, OGG</span><input id="sFile" type="file" accept="audio/*"></label>
           <div id="sCtl" class="hide">
             <div class="fname" id="sInfo"></div>
@@ -412,6 +413,7 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
           <div class="pane" id="ip-music">
             <p class="hint" style="margin-top:0">It plays under the 10 second video.</p>
             <div class="ctl hide" id="aNasBox" style="margin-top:0;margin-bottom:10px"><label for="aNas">Music library on the NAS</label><select id="aNas"><option value="">Choose a song…</option></select></div>
+          <div class="ctl" style="margin-top:0;margin-bottom:10px"><label for="aFun">😄 Funny music (built-in)</label><select id="aFun"><option value="">Choose a funny track…</option></select></div>
           <label class="drop" id="aDrop"><strong>Add music</strong><span>Drop a file or click to browse · MP3, WAV, M4A, OGG</span><input id="aFile" type="file" accept="audio/*"></label>
           <div id="aCtl" class="hide">
             <div class="fname" id="aInfo"></div>
@@ -523,7 +525,8 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
           <div class="pane" id="tp-music">
             <p class="hint" style="margin-top:0">It plays under the 10 second video. On the office link you can pick a song from the shared NAS music library.</p>
             <div class="ctl hide" id="vNasBox" style="margin-top:0;margin-bottom:10px"><label for="vNas">Music library on the NAS</label><select id="vNas"><option value="">Choose a song…</option></select></div>
-            <label class="drop" id="vDrop"><strong>Add music</strong><span>Drop a file or click to browse · MP3, WAV, M4A, OGG</span><input id="vFile" type="file" accept="audio/*"></label>
+            <div class="ctl" style="margin-top:0;margin-bottom:10px"><label for="vFun">😄 Funny music (built-in)</label><select id="vFun"><option value="">Choose a funny track…</option></select></div>
+          <label class="drop" id="vDrop"><strong>Add music</strong><span>Drop a file or click to browse · MP3, WAV, M4A, OGG</span><input id="vFile" type="file" accept="audio/*"></label>
             <div id="vCtl" class="hide">
               <div class="fname" id="vInfo"></div>
               <div class="ctl"><label for="vStart">Start at <output id="vStartO">0:00</output></label><input id="vStart" type="range" min="0" max="0" step="0.1" value="0"></div>
@@ -1692,7 +1695,7 @@ MP.forEach(function(p){
     musicOn=true;MP.forEach(function(q){$(q+"Prev").textContent="Stop music"});restartMusic();
   };
   $(p+"Clear").onclick=function(){
-    stopMusic();if(AUD)URL.revokeObjectURL(AUD.url);AUD=null;audEl.removeAttribute("src");MP.forEach(function(q){$(q+"Ctl").classList.add("hide")});
+    stopMusic();if(AUD)URL.revokeObjectURL(AUD.url);AUD=null;audEl.removeAttribute("src");MP.forEach(function(q){var e=$(q+"Fun");if(e)e.value=""});MP.forEach(function(q){$(q+"Ctl").classList.add("hide")});
   };
   $(p+"Start").oninput=function(){AU.start=+this.value;MP.forEach(function(q){$(q+"Start").value=AU.start;$(q+"StartO").textContent=fmtT(AU.start)});if(musicOn)restartMusic()};
   $(p+"Vol").oninput=function(){AU.vol=this.value/100;MP.forEach(function(q){$(q+"Vol").value=this_v(AU.vol);$(q+"VolO").textContent=this_v(AU.vol)+"%"});audEl.volume=AU.vol};
@@ -2273,6 +2276,21 @@ function nasSaveVideo(r,sayFn){
   nasPending++;
   return nasPut("videos/"+day+"/"+nm,r.blob,r.blob.type).then(function(){r.nas=day+"/"+nm;sayFn("Saved to NAS: Office / ShirtReels / videos / "+day+" / "+nm)},function(e){sayFn("Could not save to the NAS ("+(e.message||"error")+"). Use Download instead.")}).then(function(){nasPending--});
 }
+var FUNM=[["Silly Bounce","silly-bounce"],["Sneaky Cartoon","sneaky-cartoon"],["Ukulele Goofy","ukulele-goofy"],["Chiptune Party","chiptune-party"],["Boing Funk","boing-funk"],["Circus Clown","circus-clown"],["Goofy Walk","goofy-walk"]];
+MP.forEach(function(p){
+  var sel=$(p+"Fun");if(!sel)return;
+  FUNM.forEach(function(m){var o=document.createElement("option");o.value=m[1];o.textContent=m[0];sel.appendChild(o)});
+  sel.onchange=async function(){
+    var k=this.value;if(!k)return;
+    var nm=FUNM.filter(function(m){return m[1]===k})[0][0];
+    sayMusic("Loading “"+nm+"”…");
+    try{
+      var r=await fetch("music/"+k+".mp3");if(!r.ok)throw 0;
+      var bl=await r.blob(),f=new File([bl],nm+".mp3",{type:"audio/mpeg"});f._fromNas=true;await setAudio(f);
+      MP.forEach(function(q){var e=$(q+"Fun");if(e)e.value=k});
+    }catch(e){sayMusic("Could not load that track. Funny music files come with the NAS install, not the preview page.")}
+  };
+});
 async function nasMusicList(){
   try{
     var r=await fetch(nasUrl("music/"),{cache:"no-store"});if(!r.ok)return;
@@ -2969,7 +2987,7 @@ $("mkDlAll").onclick=async function(){
   MK.busy=false;
 };
 
-setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-15"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
+setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-16"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
 function tplHandPaint(tr,s,kw,kh,hx0,hy0,hw,hh){
   // works at the resolution of the supplied cut-out (half the plate): four times fewer pixels to read back and loop over; the result is stretched smoothly onto the print box
   var hx=TP.hx,mx2=TP.mx2,k3=TP.layer.width/kw,none=false;
@@ -3555,6 +3573,6 @@ refresh();requestAnimationFrame(frame);requestAnimationFrame(frame2);
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){if(x.nodeType===1){if(x.matches&&x.matches("output"))enhance(x);scan(x)}})})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-15</div>
+<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-16</div>
 </body>
 </html>
