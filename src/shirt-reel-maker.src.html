@@ -283,8 +283,10 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
               <option value="breathe">Breathe (smooth loop)</option>
               <option value="drift">Drift across the design</option>
               <option value="hand">Hand sweep (flat-lay mockups)</option>
+              <option value="detail">Detail → full (close-up pulls back)</option>
               <option value="laugh">Laughing guys in front (no camera move)</option>
             </select></div>
+          <div id="fxHostS"></div>
           <div class="ctl hide" id="laughCtl"><label for="lsize">Laughing guys size <output id="lsizeO">100%</output></label><input id="lsize" type="range" min="50" max="150" value="100">
             <div class="hint" style="margin-top:4px">Cut-out clip of two guys laughing, played over your mockup. Needs no zoom.</div></div>
           <div class="ctl"><label for="zoom">Zoom intensity <output id="zoomO">1.6×</output></label><input id="zoom" type="range" min="1.1" max="3" step="0.05" value="1.6"></div>
@@ -381,8 +383,10 @@ select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--lin
                 <option value="panx">Pan left to right</option>
                 <option value="pany">Pan top to bottom</option>
                 <option value="hand">Hand sweep (flat-lay mockups)</option>
+                <option value="detail">Detail → full (close-up pulls back)</option>
                 <option value="laugh">Laughing guys in front (no camera move)</option>
               </select></div>
+            <div id="fxHostI"></div>
             <div class="ctl hide" id="ilaughCtl"><label for="ilsize">Laughing guys size <output id="ilsizeO">100%</output></label><input id="ilsize" type="range" min="50" max="150" value="100">
               <div class="hint" style="margin-top:4px">Cut-out clip of two guys laughing, played over your picture. Needs no zoom.</div></div>
             <div class="ctl"><label for="iZoom">Zoom intensity <output id="iZoomO">1.5×</output></label><input id="iZoom" type="range" min="1.1" max="3" step="0.05" value="1.5"></div>
@@ -825,7 +829,7 @@ function pswBuild(img,dW,dH,fea,w,maxW){
   return{c:pswWarp(t,pswPts(w),sw,sh),ef:PSW_EF};
 }
 
-var S={dFea:0,pw:pswNew(),lsize:1,motion:"studio",zoom:1.6,focus:"design",fit:"blur",bg:"#efefef",res:1080,applyAll:true,guides:true,fabric:true,shade:.65,warp:.5,dCurve:0,dWave:0,dPersH:0,dPersV:0,dSkew:0,dWrap:0,dBlur:0,dOp:1,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
+var S={fx:fxNew(),dFea:0,pw:pswNew(),lsize:1,motion:"studio",zoom:1.6,focus:"design",fit:"blur",bg:"#efefef",res:1080,applyAll:true,guides:true,fabric:true,shade:.65,warp:.5,dCurve:0,dWave:0,dPersH:0,dPersV:0,dSkew:0,dWrap:0,dBlur:0,dOp:1,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
 
 /* ---------- design warp: curve, wave, perspective, skew (applied to the print itself) ---------- */
 var WPAD=.45,WEF=1+2*WPAD;
@@ -1072,11 +1076,20 @@ function motionP(m,t){
     case"drift":return sm(t/2)*(1-sm((t-8.5)/1.5));
     case"hand":return handEnv(t);
     case"laugh":return 0;
+    case"detail":var q=Math.min(1,Math.max(0,(t-.4)/(DUR-.6)));return Math.pow(1-q,3);
     default:
       if(t<1)return 0;if(t<4.5)return sm((t-1)/3.5);if(t<6.5)return 1;if(t<9.5)return 1-sm((t-6.5)/3);return 0;
   }
 }
 function drawScene(ctx,W,H,b,d,t){
+  var f=S.fx;
+  if(fxPostOn(f)){var sc=fxScr("scene",W,H);drawSceneCore(sc.getContext("2d"),W,H,b,d,t);fxPost(ctx,sc,W,H,t,f)}
+  else drawSceneCore(ctx,W,H,b,d,t);
+  if(f.light)fxLight(ctx,W,H,t,f.lightI);
+  if(S.motion==="laugh")drawLaugh(ctx,W,H,t,S.lsize);
+  drawOverlay(ctx,W,H,t);
+}
+function drawSceneCore(ctx,W,H,b,d,t){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   var r=mockRect(layoutRect(b,W,H,S.fit),W,H,S.ms,S.mx,S.my),pl=b.place;
@@ -1087,7 +1100,7 @@ function drawScene(ctx,W,H,b,d,t){
   if(S.motion==="drift")fx+=((t/DUR)*2-1)*dw*.35;
   var cx=W/2+(fx-W/2)*p,cy=H/2+(fy-H/2)*p,hw=W/(2*s),hh=H/(2*s);
   cx=Math.min(Math.max(cx,hw),W-hw);cy=Math.min(Math.max(cy,hh),H-hh);
-  ctx.save();ctx.translate(W/2,H/2);ctx.scale(s,s);ctx.translate(-cx,-cy);
+  ctx.save();ctx.translate(W/2,H/2);if(S.motion==="detail")ctx.rotate(.03*p);ctx.scale(s,s);ctx.translate(-cx,-cy);
   if(S.fit==="solid"){ctx.fillStyle=S.bg;ctx.fillRect(0,0,W,H)}
   else ctx.drawImage(b.bg,0,0,W,H);
   ctx.drawImage(b.img,r.x,r.y,r.w,r.h);
@@ -1096,8 +1109,84 @@ function drawScene(ctx,W,H,b,d,t){
   else drawDesign(ctx,d,dx,dy,dw,dh,pl.rot,b.blend);
   if(S.motion==="hand")drawHand(ctx,t,dx,dy,Math.max(dw,r.w*.5),S.hsize,s,handFor(S.hact,S.hstyle,b));
   ctx.restore();
-  if(S.motion==="laugh")drawLaugh(ctx,W,H,t,S.lsize);
-  drawOverlay(ctx,W,H,t);
+  if(S.fx.shine){
+    var sca=r.w/b.w;
+    fxShineDraw(ctx,W,H,t,S.fx.shineI,{s:s,cx:cx,cy:cy},function(sx){
+      if(fab)sx.drawImage(fab.canvas,r.x+fab.x*sca,r.y+fab.y*sca,fab.w*sca,fab.h*sca);else drawDesign(sx,d,dx,dy,dw,dh,pl.rot,false);
+    },dx,dy,dw,dh,pl.rot);
+  }
+}
+
+
+/* ---------- realistic effects: handheld camera, window light, print shine, breeze, rack focus ---------- */
+var FXS={};
+function fxScr(k,W,H){var c=FXS[k];if(!c)c=FXS[k]=document.createElement("canvas");if(c.width!==W||c.height!==H){c.width=W;c.height=H}return c}
+function fxNew(){return{hand:false,handI:.5,light:false,lightI:.5,shine:false,shineI:.5,breeze:false,breezeI:.5,focus:false,focusI:.5}}
+function fxPostOn(f){return !!(f.hand||f.breeze||f.focus)}
+/* camera shake, fabric sway and focus pull: the finished picture is drawn once, then moved / blurred as a whole */
+function fxPost(ctx,sc,W,H,t,f){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.save();
+  var tx=0,ty=0,rot=0,zm=1,bl=0,src=sc,k;
+  if(f.hand){k=f.handI*2;
+    tx=W*.0045*k*(Math.sin(t*2.3+.4)+.6*Math.sin(t*5.1+1.7)+.3*Math.sin(t*9.7+.2));
+    ty=H*.003*k*(Math.sin(t*1.9+2.1)+.6*Math.sin(t*4.4+.6)+.3*Math.sin(t*8.3+.5));
+    rot=.0035*k*(Math.sin(t*1.3+.9)+.5*Math.sin(t*3.7+1.1));zm+=.026*k;
+  }
+  if(f.breeze){
+    k=f.breezeI*2;var A=W*.0042*k,sh=Math.max(2,Math.round(H/270)),bs=fxScr("breeze",W,H),bx=bs.getContext("2d"),y;
+    bx.setTransform(1,0,0,1,0,0);bx.clearRect(0,0,W,H);
+    for(y=0;y<H;y+=sh){var yn=y/H,off=A*Math.sin(yn*6.5-t*2.8)*(.25+.75*yn)+A*.4*Math.sin(yn*15+t*4.3)*yn;bx.drawImage(sc,0,y,W,sh,off,y,W,sh)}
+    src=bs;zm+=.01*k;
+  }
+  if(f.focus){k=f.focusI*2;var q=1-sm(t/3);bl=W*.012*k*q;zm+=.02*k*q}
+  ctx.translate(W/2+tx,H/2+ty);ctx.rotate(rot);ctx.scale(zm,zm);ctx.translate(-W/2,-H/2);
+  if(bl>.3&&"filter" in ctx)ctx.filter="blur("+bl.toFixed(1)+"px)";
+  ctx.drawImage(src,0,0);ctx.filter="none";ctx.restore();
+}
+/* soft window light that drifts across the picture: window panes with soft shadow bars (cached) */
+var FXL=null;
+function fxLightPat(){
+  if(FXL)return FXL;
+  var w=360,h=640,c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");
+  x.fillStyle="#2a2030";x.fillRect(0,0,w,h);
+  x.globalCompositeOperation="destination-out";x.fillStyle="#fff";
+  var sh=-.18,gx=16,gy=16,pw=78,ph=118,ox=180-pw-gx/2,oy=320-1.5*ph-gy;
+  var cx,cy;
+  for(cy=0;cy<3;cy++)for(cx=0;cx<2;cx++){
+    var px=ox+cx*(pw+gx),py=oy+cy*(ph+gy);
+    x.beginPath();x.moveTo(px+sh*0,py);x.lineTo(px+pw,py);x.lineTo(px+pw+sh*ph,py+ph);x.lineTo(px+sh*ph,py+ph);x.closePath();x.fill();
+  }
+  var c2=document.createElement("canvas");c2.width=w;c2.height=h;var y=c2.getContext("2d");
+  if("filter" in y)y.filter="blur(5px)";y.drawImage(c,0,0);y.filter="none";
+  FXL=c2;return c2;
+}
+function fxLight(ctx,W,H,t,k){
+  var pat=fxLightPat(),ph=Math.min(1,t/DUR),w=W*1.9,h=H*1.45,cx=W*(.28+.4*ph),cy=H*(.4+.16*ph),rot=.06-.12*ph;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation="multiply";
+  ctx.globalAlpha=Math.min(1,.6*k*(.94+.06*Math.sin(t*1.7)));
+  ctx.translate(cx,cy);ctx.rotate(rot);ctx.drawImage(pat,-w/2,-h/2,w,h);ctx.restore();
+}
+/* a bright glint that sweeps over the print (only where there is ink) */
+function fxShineDraw(ctx,W,H,t,k,cam,paint,dx,dy,dw,dh,rot){
+  var P=3.4,q=(t%P)/P;if(q>.5)return;
+  var sc=fxScr("shine",W,H),sx=sc.getContext("2d");sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,W,H);sx.globalCompositeOperation="source-over";
+  sx.save();sx.translate(W/2,H/2);sx.scale(cam.s,cam.s);sx.translate(-cam.cx,-cam.cy);paint(sx);sx.restore();
+  var e=sm(q/.5),pos=(-.8+1.6*e)*dw,bw=dw*.32,a=.3+.5*k,g;
+  sx.save();sx.globalCompositeOperation="source-in";
+  sx.translate(W/2,H/2);sx.scale(cam.s,cam.s);sx.translate(-cam.cx,-cam.cy);sx.translate(dx,dy);sx.rotate(rot*Math.PI/180);sx.transform(1,0,-.35,1,0,0);
+  g=sx.createLinearGradient(pos-bw,0,pos+bw,0);g.addColorStop(0,"rgba(255,255,255,0)");g.addColorStop(.5,"rgba(255,255,255,"+a.toFixed(2)+")");g.addColorStop(1,"rgba(255,255,255,0)");
+  sx.fillStyle=g;sx.fillRect(-dw*3,-dh*3,dw*6,dh*6);sx.restore();
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation="screen";ctx.drawImage(sc,0,0);ctx.restore();
+}
+function fxBuildUI(host,f,rows){
+  host.innerHTML='<div class="sub2">Realistic effects</div><p class="hint" style="margin:-4px 0 4px">Tick any you like. They work together with the camera move above.</p>'+rows.map(function(r){
+    return '<label class="check"><input type="checkbox" data-fx="'+r[0]+'"> '+r[1]+'</label><div class="ctl hide" data-fxi="'+r[0]+'"><label>Strength <output>50%</output></label><input type="range" min="0" max="100" value="50"></div>';
+  }).join("");
+  rows.forEach(function(r){
+    var cb=host.querySelector('[data-fx="'+r[0]+'"]'),box=host.querySelector('[data-fxi="'+r[0]+'"]'),rg=box.querySelector("input"),o=box.querySelector("output");
+    cb.onchange=function(){f[r[0]]=this.checked;box.classList.toggle("hide",!this.checked)};
+    rg.oninput=function(){f[r[0]+"I"]=this.value/100;o.textContent=this.value+"%"};
+  });
 }
 
 /* ---------- laughing guys (cut-out clip, one small WebP per frame) ---------- */
@@ -1463,7 +1552,7 @@ $("tabTpl").onclick=function(){setMode("tpl")};
 $("tabMk").onclick=function(){setMode("mk");mkOpen()};
 
 /* ---------- single image + music ---------- */
-var I=null,M={lsize:1,motion:"studio",zoom:1.5,fit:"blur",bg:"#111111",res:1080,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
+var I=null,M={fx:fxNew(),lsize:1,motion:"studio",zoom:1.5,fit:"blur",bg:"#111111",res:1080,hsize:1,hstyle:"point1",hact:"smooth",ms:1,mx:0,my:0,asp:"916"};
 var AUD=null,AU={start:0,vol:.8,fade:true},audEl=new Audio(),musicOn=false,results2=[];
 audEl.preload="auto";
 var FW=270,FH=480,fcv=$("iFocus"),fcx=fcv.getContext("2d");
@@ -1539,6 +1628,14 @@ function refreshImgs(){
 }
 
 function drawImgScene(ctx,W,H,im,t){
+  var f=M.fx;
+  if(fxPostOn(f)){var sc=fxScr("scene2",W,H);drawImgSceneCore(sc.getContext("2d"),W,H,im,t);fxPost(ctx,sc,W,H,t,f)}
+  else drawImgSceneCore(ctx,W,H,im,t);
+  if(f.light)fxLight(ctx,W,H,t,f.lightI);
+  if(M.motion==="laugh")drawLaugh(ctx,W,H,t,M.lsize);
+  drawOverlay(ctx,W,H,t);
+}
+function drawImgSceneCore(ctx,W,H,im,t){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   var r=mockRect(layoutRect(im,W,H,M.fit),W,H,M.ms,M.mx,M.my),fx=r.x+im.fx*r.w,fy=r.y+im.fy*r.h,s,cx,cy,hw,hh,p;
@@ -1551,13 +1648,11 @@ function drawImgScene(ctx,W,H,im,t){
     cx=W/2+(fx-W/2)*p;cy=H/2+(fy-H/2)*p;hw=W/(2*s);hh=H/(2*s);
     cx=Math.min(Math.max(cx,hw),W-hw);cy=Math.min(Math.max(cy,hh),H-hh);
   }
-  ctx.save();ctx.translate(W/2,H/2);ctx.scale(s,s);ctx.translate(-cx,-cy);
+  ctx.save();ctx.translate(W/2,H/2);if(M.motion==="detail")ctx.rotate(.03*p);ctx.scale(s,s);ctx.translate(-cx,-cy);
   if(M.fit==="solid"){ctx.fillStyle=M.bg;ctx.fillRect(0,0,W,H)}else ctx.drawImage(im.bg,0,0,W,H);
   ctx.drawImage(im.img,r.x,r.y,r.w,r.h);
   if(M.motion==="hand")drawHand(ctx,t,fx,fy,r.w*.68,M.hsize,s,handFor(M.hact,M.hstyle,im));
   ctx.restore();
-  if(M.motion==="laugh")drawLaugh(ctx,W,H,t,M.lsize);
-  drawOverlay(ctx,W,H,t);
 }
 
 /* music (shared by both tabs) */
@@ -2263,8 +2358,9 @@ function makeChips(selId,hostId,items){
   sel.addEventListener("change",sync);sync();
 }
 var styleTouched=false,placedTouched=false;
-makeCards("motion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the design"],["hand","✋","Hand sweep","A hand smooths the print"],["laugh","😂","Laughing guys","Two guys laugh in front"]]);
-makeCards("iMotion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the target"],["panx","↔️","Pan sideways","Left to right"],["pany","↕️","Pan down","Top to bottom"],["hand","✋","Hand sweep","A hand smooths the print"],["laugh","😂","Laughing guys","Two guys laugh in front"]]);
+makeCards("motion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the design"],["hand","✋","Hand sweep","A hand smooths the print"],["detail","🔎","Detail → full","Starts on a close-up, pulls back"],["laugh","😂","Laughing guys","Two guys laugh in front"]]);
+makeCards("iMotion",[["studio","🎬","Studio reveal","Push in, hold, return","★"],["push","🔍","Slow zoom in","Gentle push in"],["pull","🔭","Slow zoom out","Start close, pull back"],["breathe","🌊","Smooth loop","Zooms in and out forever"],["drift","➡️","Drift","Glides across the target"],["panx","↔️","Pan sideways","Left to right"],["pany","↕️","Pan down","Top to bottom"],["hand","✋","Hand sweep","A hand smooths the print"],["detail","🔎","Detail → full","Starts on a close-up, pulls back"],["laugh","😂","Laughing guys","Two guys laugh in front"]]);
+fxBuildUI($("fxHostS"),S.fx,[["hand","Handheld camera (natural shake)"],["light","Moving window light / shadow"],["shine","Print shine (glint sweeps the ink)"],["breeze","Breeze (fabric ripples)"],["focus","Rack focus (starts blurry, snaps sharp)"]]);fxBuildUI($("fxHostI"),M.fx,[["hand","Handheld camera (natural shake)"],["light","Moving window light / shadow"],["breeze","Breeze (fabric ripples)"],["focus","Rack focus (starts blurry, snaps sharp)"]]);
 var FMT=[["916","9:16","Reels"],["45","4:5","Feed"],["11","1:1","Square"]];
 var HA=[["smooth","Smooth",""],["wipe","Wipe",""],["rest","Rest",""],["tap","Tap",""],["trace","Trace",""],["circle","Circle",""],["mix","Mix",""]];
 makeChips("hact","hactS",HA);makeChips("ihact","ihactS",HA);
@@ -2873,7 +2969,7 @@ $("mkDlAll").onclick=async function(){
   MK.busy=false;
 };
 
-setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-14"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
+setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-15"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
 function tplHandPaint(tr,s,kw,kh,hx0,hy0,hw,hh){
   // works at the resolution of the supplied cut-out (half the plate): four times fewer pixels to read back and loop over; the result is stretched smoothly onto the print box
   var hx=TP.hx,mx2=TP.mx2,k3=TP.layer.width/kw,none=false;
@@ -3459,6 +3555,6 @@ refresh();requestAnimationFrame(frame);requestAnimationFrame(frame2);
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){if(x.nodeType===1){if(x.matches&&x.matches("output"))enhance(x);scan(x)}})})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-14</div>
+<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-15</div>
 </body>
 </html>
