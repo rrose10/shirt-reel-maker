@@ -2276,7 +2276,7 @@ function nasSaveVideo(r,sayFn){
   nasPending++;
   return nasPut("videos/"+day+"/"+nm,r.blob,r.blob.type).then(function(){r.nas=day+"/"+nm;sayFn("Saved to NAS: Office / ShirtReels / videos / "+day+" / "+nm)},function(e){sayFn("Could not save to the NAS ("+(e.message||"error")+"). Use Download instead.")}).then(function(){nasPending--});
 }
-var FUNM=[["Silly Bounce","silly-bounce"],["Sneaky Cartoon","sneaky-cartoon"],["Ukulele Goofy","ukulele-goofy"],["Chiptune Party","chiptune-party"],["Boing Funk","boing-funk"],["Circus Clown","circus-clown"],["Goofy Walk","goofy-walk"]];
+var FUNM=[["😂 Silly Bounce + laughter","silly-laughs"],["😂 Boing Funk + laughter","funk-laughs"],["😂 Goofy Walk + cackle","goofy-cackle"],["😂 Chiptune + crowd laughter","chiptune-crowd"],["🤣 Laugh Attack (laughter only)","laugh-attack"],["👏 Crowd Roar (laughter only)","crowd-roar"],["Silly Bounce","silly-bounce"],["Sneaky Cartoon","sneaky-cartoon"],["Ukulele Goofy","ukulele-goofy"],["Chiptune Party","chiptune-party"],["Boing Funk","boing-funk"],["Circus Clown","circus-clown"],["Goofy Walk","goofy-walk"]];
 MP.forEach(function(p){
   var sel=$(p+"Fun");if(!sel)return;
   FUNM.forEach(function(m){var o=document.createElement("option");o.value=m[1];o.textContent=m[0];sel.appendChild(o)});
@@ -2987,7 +2987,7 @@ $("mkDlAll").onclick=async function(){
   MK.busy=false;
 };
 
-setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-16"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
+setInterval(function(){var t=document.getElementById("buildTag");if(t)t.textContent="build hands-v9 · match-5 · mk-17"+(TP&&TP.dbg?" · "+TP.dbg:"")},700);
 function tplHandPaint(tr,s,kw,kh,hx0,hy0,hw,hh){
   // works at the resolution of the supplied cut-out (half the plate): four times fewer pixels to read back and loop over; the result is stretched smoothly onto the print box
   var hx=TP.hx,mx2=TP.mx2,k3=TP.layer.width/kw,none=false;
@@ -3573,6 +3573,6 @@ refresh();requestAnimationFrame(frame);requestAnimationFrame(frame2);
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(x){if(x.nodeType===1){if(x.matches&&x.matches("output"))enhance(x);scan(x)}})})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-16</div>
+<div id="buildTag" style="position:fixed;right:8px;bottom:4px;font:10px/1 monospace;color:#8a93a3;opacity:.85;pointer-events:none;z-index:9999">build hands-v9 · match-5 · mk-17</div>
 </body>
 </html>
